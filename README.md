@@ -1,16 +1,21 @@
-## Hi there 👋
+## Привет, я waterhashh 👋
 
-<!--
-**waterhashh/waterhashh** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Java / Kotlin разработчик. Около 3 лет пишу плагины и серверную инфраструктуру для Minecraft — работал в студиях и на заказ, какое-то время вёл свою студию.
 
-Here are some ideas to get you started:
+**Чем занимаюсь:**
+- плагины на Paper / Spigot — игровые механики, GUI, команды, конфиги
+- межсерверная инфраструктура: прокси ↔ бэкенд, синхронизация данных игроков, Redis, MySQL
+- работа с пакетами через ProtocolLib
+- внутренние фреймворки и общие библиотеки, на которых строятся остальные плагины
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+**Стек:**
+
+![Skills](https://skillicons.dev/icons?i=java,kotlin,gradle,spring,mysql,redis,linux,debian,git,vue,react,ts)
+
+`Paper` `Spigot API` `ProtocolLib` `PlaceholderAPI` `Kryonetty` `ORMLite` `Lombok` `Guava` `Gson` `Dagger` `Koin` `SnakeYAML` `Kaml` `Kotlin Serialization`
+
+Пишу с упором на чистую архитектуру: Dependency Injection, Factory, Builder, DAO/DTO.
+
+> Большая часть коммерческого кода закрыта по договорённости со студиями, поэтому здесь — личные и демонстрационные проекты.
+
+📫 Discord: `waterhashh`
