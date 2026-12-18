@@ -1,8 +1,8 @@
 # Вячеслав Крылов
 
-**Java / Kotlin разработчик**
+**Java / Kotlin и веб-разработчик**
 
-Около 3 лет занимаюсь разработкой под Minecraft: плагины, серверная инфраструктура, внутренние фреймворки. Работал в студиях и на заказ, какое-то время вёл свою студию. Также занимаюсь технической администрацией серверов.
+Около 3 лет занимаюсь разработкой под Minecraft: плагины, серверная инфраструктура, внутренние фреймворки. Параллельно делаю веб: фронтенд, бэкенд и деплой. Работал в студиях и на заказ, какое-то время вёл свою студию. Также занимаюсь технической администрацией серверов.
 
 ### Опыт
 
@@ -10,22 +10,24 @@
 - работа с пакетами и NMS, античит на уровне пакетов
 - межсерверная сеть: свой протокол между прокси и бэкендами, синхронизация данных игроков
 - внутренний фреймворк студии, на котором писались все остальные плагины
+- веб-разработка: фронтенд на Vue / React / Next.js, бэкенд на Node.js / NestJS
 - администрирование серверов на Linux
 
 ### Стек
 
-![Skills](https://skillicons.dev/icons?i=java,kotlin,gradle,maven,spring,mysql,postgres,mongodb,redis,sqlite,docker,nginx,linux,debian,git,vue,react,ts)
+![Skills](https://skillicons.dev/icons?i=java,kotlin,ts,js,gradle,maven,spring,nodejs,nestjs,mysql,postgres,mongodb,redis,sqlite,prisma,vue,react,nextjs,tailwind,vite,docker,nginx,githubactions,cloudflare,linux,debian,git)
 
 | Область | Технологии |
 |---|---|
-| Языки | Java, Kotlin, TypeScript |
+| Языки | Java, Kotlin, TypeScript, JavaScript |
 | Minecraft | Paper, Spigot API, Spigot Annotations, Paperweight, NMS, Velocity, BungeeCord, ProtocolLib, PacketEvents, PlaceholderAPI, Adventure / MiniMessage |
 | Бэкенд | Spring Boot, Spring Data, Ktor, Netty, Kryonetty, Kotlin Coroutines |
 | Базы данных | MySQL, PostgreSQL, MongoDB, SQLite, Redis, HikariCP, ORMLite |
 | Библиотеки | Lombok, Guava, Gson, Dagger, Koin, SnakeYAML, Kaml, Kotlin Serialization |
 | Сборка и тесты | Gradle (Kotlin DSL), Maven, JUnit |
-| Инфраструктура | Linux, Docker, Nginx, Git |
-| Фронтенд | Vue 3, React |
+| Фронтенд | Vue 3, React, Next.js, Tailwind CSS, Vite, Pinia, Redux, TanStack Query |
+| Веб-бэкенд | Node.js, NestJS, WebSockets, Prisma |
+| Инфраструктура | Linux, Docker, Nginx, GitHub Actions, Cloudflare, Git |
 
 ### Как пишу код
 
