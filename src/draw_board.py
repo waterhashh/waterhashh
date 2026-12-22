@@ -1,144 +1,99 @@
-import cairo, math, os
-from PIL import Image
+import os
+from PIL import Image, ImageDraw
 
-OUT = '/tmp/rpw/tex2'
+OUT = '/tmp/rpw/tex3'
 os.makedirs(OUT, exist_ok=True)
 
-
-def rgba(h, a=1.0):
-    h = h.lstrip('#')
-    return (int(h[0:2], 16) / 255, int(h[2:4], 16) / 255, int(h[4:6], 16) / 255, a)
-
-
-def surf(w, h):
-    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
-    c = cairo.Context(s)
-    c.set_antialias(cairo.ANTIALIAS_NONE)
-    return s, c
-
-
-def box(c, x, y, w, h, fill, border, bw=1):
-    c.rectangle(x, y, w, h)
-    c.set_source_rgba(*fill)
-    c.fill()
-    if border:
-        c.set_source_rgba(*border)
-        c.rectangle(x + bw / 2, y + bw / 2, w - bw, h - bw)
-        c.set_line_width(bw)
-        c.stroke()
-
-
-GOLD = '#D4AC52'
-GOLD_D = '#8C6A2A'
-
-
-def board():
-    W, H = 240, 200
-    s, c = surf(W, H)
-    box(c, 0, 0, W, H, rgba('#17130D', 0.90), rgba(GOLD, 1.0), 2)
-    c.set_source_rgba(*rgba(GOLD_D, 0.9))
-    c.rectangle(3.5, 3.5, W - 7, H - 7)
-    c.set_line_width(1)
-    c.stroke()
-    s.write_to_png(f'{OUT}/board.png')
-
-
-def header():
-    W, H = 240, 16
-    s, c = surf(W, H)
-    g = cairo.LinearGradient(0, 0, 0, H)
-    g.add_color_stop_rgba(0, *rgba('#7A5F2C', 0.95))
-    g.add_color_stop_rgba(1, *rgba('#5E4820', 0.95))
-    c.rectangle(0, 0, W, H)
-    c.set_source(g)
-    c.fill()
-    c.set_source_rgba(*rgba(GOLD, 0.9))
-    c.rectangle(0, H - 1, W, 1)
-    c.fill()
-    s.write_to_png(f'{OUT}/header.png')
-
-
+GOLD = (214, 174, 84, 255)
+GOLD_IN = (120, 92, 40, 255)
+SEP = (196, 158, 74, 235)
+LINE = (58, 48, 30, 255)
 ROWS = {
-    'normal': ('#2B2518', '#231E13', '#4A3D22'),
-    'first': ('#C99A3E', '#A97D2C', '#F1CF7A'),
-    'second': ('#6F7A8C', '#596374', '#B9C3D2'),
-    'third': ('#9A6440', '#7E4F31', '#D69A6E'),
+    'normal': ((43, 37, 25, 242), (35, 30, 20, 242)),
+    'first': ((205, 158, 66, 245), (176, 132, 48, 245)),
+    'second': ((112, 124, 142, 245), (92, 102, 118, 245)),
+    'third': ((158, 104, 66, 245), (130, 82, 50, 245)),
 }
 
 
-def cell(kind, part, W, H):
-    top, bot, line = ROWS[kind]
-    s, c = surf(W, H)
-    g = cairo.LinearGradient(0, 0, 0, H)
-    g.add_color_stop_rgba(0, *rgba(top, 0.95))
-    g.add_color_stop_rgba(1, *rgba(bot, 0.95))
-    c.rectangle(0, 0, W, H)
-    c.set_source(g)
-    c.fill()
-    # gold column separators + row lines
-    c.set_source_rgba(*rgba(GOLD, 0.85 if kind == 'normal' else 0.55))
-    c.rectangle(0, 0, 1, H); c.fill()
-    c.rectangle(W - 1, 0, 1, H); c.fill()
-    c.set_source_rgba(*rgba(line, 0.9))
-    c.rectangle(0, H - 1, W, 1); c.fill()
+def vgrad(im, top, bot, box=None):
+    x0, y0, x1, y1 = box or (0, 0, im.width, im.height)
+    d = ImageDraw.Draw(im)
+    h = y1 - y0
+    for y in range(h):
+        t = y / max(1, h - 1)
+        c = tuple(int(top[i] + (bot[i] - top[i]) * t) for i in range(4))
+        d.line([(x0, y0 + y), (x1 - 1, y0 + y)], fill=c)
+
+
+def frame_side(d, x, h, left):
+    # 3px outer frame: gold, dark gold, gold-in
+    if left:
+        d.rectangle([x, 0, x + 1, h - 1], fill=GOLD)
+        d.rectangle([x + 2, 0, x + 2, h - 1], fill=GOLD_IN)
+    else:
+        d.rectangle([x - 1, 0, x, h - 1], fill=GOLD)
+        d.rectangle([x - 2, 0, x - 2, h - 1], fill=GOLD_IN)
+
+
+def cell(kind, part, W, H=20):
+    im = Image.new('RGBA', (W, H))
+    top, bot = ROWS[kind]
+    vgrad(im, top, bot)
+    d = ImageDraw.Draw(im)
+    d.line([(0, H - 1), (W - 1, H - 1)], fill=LINE if kind == 'normal' else (0, 0, 0, 90))
     if kind != 'normal':
-        c.set_source_rgba(1, 1, 1, 0.12)
-        c.rectangle(1, 0, W - 2, 1); c.fill()
-    s.write_to_png(f'{OUT}/{part}_{kind}.png')
+        d.line([(0, 0), (W - 1, 0)], fill=(255, 255, 255, 40))
+    if part == 'place':
+        frame_side(d, 0, H, True)
+        d.line([(W - 1, 0), (W - 1, H - 1)], fill=SEP)
+    if part == 'value':
+        d.line([(0, 0), (0, H - 1)], fill=SEP)
+        frame_side(d, W - 1, H, False)
+    im.save(f'{OUT}/{part}_{kind}.png')
 
 
-def personal():
-    W, H = 240, 16
-    s, c = surf(W, H)
-    g = cairo.LinearGradient(0, 0, 0, H)
-    g.add_color_stop_rgba(0, *rgba('#4E3E1F', 0.95))
-    g.add_color_stop_rgba(1, *rgba('#3D3017', 0.95))
-    c.rectangle(0, 0, W, H); c.set_source(g); c.fill()
-    c.set_source_rgba(*rgba(GOLD, 0.95))
-    c.rectangle(0, 0, W, 1); c.fill()
-    c.rectangle(0, H - 1, W, 1); c.fill()
-    c.rectangle(0, 0, 1, H); c.fill()
-    c.rectangle(W - 1, 0, 1, H); c.fill()
-    s.write_to_png(f'{OUT}/personal.png')
+def header(W=256, H=21):
+    im = Image.new('RGBA', (W, H))
+    vgrad(im, (128, 99, 46, 248), (96, 73, 32, 248))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W - 1, 2], fill=GOLD)
+    d.line([(0, 3), (W - 1, 3)], fill=GOLD_IN)
+    d.rectangle([0, 0, 1, H - 1], fill=GOLD)
+    d.rectangle([W - 2, 0, W - 1, H - 1], fill=GOLD)
+    d.line([(0, H - 1), (W - 1, H - 1)], fill=GOLD)
+    im.save(f'{OUT}/header.png')
 
 
-def footer():
-    W, H = 200, 18
-    s, c = surf(W, H)
-    box(c, 0, 0, W, H, rgba('#17130D', 0.92), rgba(GOLD, 1.0), 2)
-    s.write_to_png(f'{OUT}/footer.png')
+def personal(W=256, H=21):
+    im = Image.new('RGBA', (W, H))
+    vgrad(im, (78, 62, 31, 248), (62, 49, 23, 248))
+    d = ImageDraw.Draw(im)
+    d.line([(0, 0), (W - 1, 0)], fill=GOLD)
+    d.rectangle([0, H - 3, W - 1, H - 1], fill=GOLD)
+    d.line([(0, H - 4), (W - 1, H - 4)], fill=GOLD_IN)
+    d.rectangle([0, 0, 1, H - 1], fill=GOLD)
+    d.rectangle([W - 2, 0, W - 1, H - 1], fill=GOLD)
+    im.save(f'{OUT}/personal.png')
 
 
-# ---- 8x8 pixel icons ----
-ICONS = {
-    'person': ["...##...", "..####..", "..####..", "...##...", "..####..", ".######.", ".######.", "........"],
-    'sword': [".......#", "......##", ".....##.", "#..##...", ".###....", "..##....", ".#.##...", "#......."],
-    'coin': ["..####..", ".#oooo#.", "#oo##oo#", "#o#oo#o#", "#o#oo#o#", "#oo##oo#", ".#oooo#.", "..####.."],
-    'clock': ["..####..", ".#....#.", "#...#..#", "#...#..#", "#...###.", "#......#", ".#....#.", "..####.."],
-    'refresh': ["..####.#", ".#....##", "#....###", "#.......", ".......#", "###....#", "##....#.", "#.####.."],
-}
-COL = {
-    'person': {'#': (235, 235, 235, 255)},
-    'sword': {'#': (255, 120, 120, 255)},
-    'coin': {'#': (196, 140, 40, 255), 'o': (255, 214, 110, 255)},
-    'clock': {'#': (150, 205, 255, 255)},
-    'refresh': {'#': (240, 240, 240, 255)},
-}
+def footer(W=200, H=20):
+    im = Image.new('RGBA', (W, H), (24, 20, 13, 238))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W - 1, H - 1], outline=GOLD, width=2)
+    d.rectangle([2, 2, W - 3, H - 3], outline=GOLD_IN, width=1)
+    im.save(f'{OUT}/footer.png')
 
 
-def icons():
-    for n, rows in ICONS.items():
-        im = Image.new('RGBA', (8, 8), (0, 0, 0, 0))
-        for y, r in enumerate(rows):
-            for x, ch in enumerate(r):
-                if ch in COL[n]:
-                    im.putpixel((x, y), COL[n][ch])
-        im.save(f'{OUT}/icon_{n}.png')
-
-
-board(); header(); personal(); footer(); icons()
+header(); personal(); footer()
 for k in ROWS:
-    cell(k, 'place', 40, 16)
-    cell(k, 'name', 240, 16)
-    cell(k, 'value', 110, 16)
+    cell(k, 'place', 38)
+    cell(k, 'name', 208)
+    cell(k, 'value', 108)
+
+# icons reused
+import shutil
+for f in os.listdir('/tmp/rpw/tex2'):
+    if f.startswith('icon_'):
+        shutil.copy(f'/tmp/rpw/tex2/{f}', f'{OUT}/{f}')
 print(sorted(os.listdir(OUT)))
