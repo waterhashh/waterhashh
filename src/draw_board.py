@@ -1,6 +1,7 @@
-import cairo, math, random, os
+import cairo, math, os
+from PIL import Image
 
-OUT = '/tmp/rpw/tex'
+OUT = '/tmp/rpw/tex2'
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -9,204 +10,135 @@ def rgba(h, a=1.0):
     return (int(h[0:2], 16) / 255, int(h[2:4], 16) / 255, int(h[4:6], 16) / 255, a)
 
 
-def rrect(ctx, x, y, w, h, r):
-    r = min(r, h / 2, w / 2)
-    ctx.new_sub_path()
-    ctx.arc(x + w - r, y + r, r, -math.pi / 2, 0)
-    ctx.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
-    ctx.arc(x + r, y + h - r, r, math.pi / 2, math.pi)
-    ctx.arc(x + r, y + r, r, math.pi, 3 * math.pi / 2)
-    ctx.close_path()
-
-
-def surface(w, h):
+def surf(w, h):
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
-    return s, cairo.Context(s)
+    c = cairo.Context(s)
+    c.set_antialias(cairo.ANTIALIAS_NONE)
+    return s, c
 
 
-def snowflake(ctx, cx, cy, size, alpha):
-    ctx.save()
-    ctx.set_source_rgba(1, 1, 1, alpha)
-    ctx.set_line_width(max(0.8, size / 7))
-    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
-    for i in range(6):
-        a = i * math.pi / 3
-        dx, dy = math.cos(a), math.sin(a)
-        ctx.move_to(cx, cy)
-        ctx.line_to(cx + dx * size, cy + dy * size)
-        for t in (0.55,):
-            bx, by = cx + dx * size * t, cy + dy * size * t
-            for s in (-1, 1):
-                b = a + s * math.pi / 4
-                ctx.move_to(bx, by)
-                ctx.line_to(bx + math.cos(b) * size * 0.3, by + math.sin(b) * size * 0.3)
-    ctx.stroke()
-    ctx.restore()
+def box(c, x, y, w, h, fill, border, bw=1):
+    c.rectangle(x, y, w, h)
+    c.set_source_rgba(*fill)
+    c.fill()
+    if border:
+        c.set_source_rgba(*border)
+        c.rectangle(x + bw / 2, y + bw / 2, w - bw, h - bw)
+        c.set_line_width(bw)
+        c.stroke()
 
 
-# ---------- board background ----------
+GOLD = '#D4AC52'
+GOLD_D = '#8C6A2A'
+
+
 def board():
-    W, H = 256, 196
-    s, c = surface(W, H)
-    r = 12
-    # soft outer glow border
-    rrect(c, 0.5, 0.5, W - 1, H - 1, r)
-    g = cairo.LinearGradient(0, 0, 0, H)
-    g.add_color_stop_rgba(0, *rgba('#13233D', 0.93))
-    g.add_color_stop_rgba(0.55, *rgba('#171D38', 0.93))
-    g.add_color_stop_rgba(1, *rgba('#1C1733', 0.93))
-    c.set_source(g)
-    c.fill_preserve()
-    # border: soft ice -> lavender
-    bg = cairo.LinearGradient(0, 0, W, H)
-    bg.add_color_stop_rgba(0, *rgba('#A9DEFF', 0.55))
-    bg.add_color_stop_rgba(1, *rgba('#C7B6FF', 0.45))
-    c.set_source(bg)
-    c.set_line_width(1.6)
+    W, H = 240, 200
+    s, c = surf(W, H)
+    box(c, 0, 0, W, H, rgba('#17130D', 0.90), rgba(GOLD, 1.0), 2)
+    c.set_source_rgba(*rgba(GOLD_D, 0.9))
+    c.rectangle(3.5, 3.5, W - 7, H - 7)
+    c.set_line_width(1)
     c.stroke()
-    # inner subtle highlight on top
-    c.save()
-    rrect(c, 2, 2, W - 4, H - 4, r - 2)
-    c.clip()
-    hg = cairo.LinearGradient(0, 0, 0, 40)
-    hg.add_color_stop_rgba(0, 1, 1, 1, 0.07)
-    hg.add_color_stop_rgba(1, 1, 1, 1, 0.0)
-    c.set_source(hg)
-    c.paint()
-    # aurora-like soft blob
-    rg = cairo.RadialGradient(W * 0.82, H * 0.12, 4, W * 0.82, H * 0.12, 120)
-    rg.add_color_stop_rgba(0, *rgba('#8FDEFD', 0.10))
-    rg.add_color_stop_rgba(1, *rgba('#8FDEFD', 0.0))
-    c.set_source(rg)
-    c.paint()
-    rg = cairo.RadialGradient(W * 0.12, H * 0.95, 4, W * 0.12, H * 0.95, 130)
-    rg.add_color_stop_rgba(0, *rgba('#B9A6FF', 0.09))
-    rg.add_color_stop_rgba(1, *rgba('#B9A6FF', 0.0))
-    c.set_source(rg)
-    c.paint()
-    # faint snowflakes
-    random.seed(7)
-    for _ in range(16):
-        snowflake(c, random.uniform(8, W - 8), random.uniform(8, H - 8), random.uniform(2.5, 5.5), random.uniform(0.035, 0.07))
-    c.restore()
     s.write_to_png(f'{OUT}/board.png')
 
 
-# ---------- title pill ----------
-def title():
-    W, H = 240, 26
-    s, c = surface(W, H)
-    rrect(c, 0.5, 0.5, W - 1, H - 1, 9)
-    g = cairo.LinearGradient(0, 0, W, 0)
-    g.add_color_stop_rgba(0, *rgba('#2C4F80', 0.92))
-    g.add_color_stop_rgba(0.5, *rgba('#37508C', 0.92))
-    g.add_color_stop_rgba(1, *rgba('#4A4389', 0.92))
-    c.set_source(g)
-    c.fill_preserve()
-    b = cairo.LinearGradient(0, 0, W, 0)
-    b.add_color_stop_rgba(0, *rgba('#B5E4FF', 0.55))
-    b.add_color_stop_rgba(1, *rgba('#D2C4FF', 0.50))
-    c.set_source(b)
-    c.set_line_width(1.2)
-    c.stroke()
-    c.save()
-    rrect(c, 1.5, 1.5, W - 3, H / 2 - 1, 8)
-    c.clip()
-    hg = cairo.LinearGradient(0, 0, 0, H / 2)
-    hg.add_color_stop_rgba(0, 1, 1, 1, 0.16)
-    hg.add_color_stop_rgba(1, 1, 1, 1, 0.02)
-    c.set_source(hg)
-    c.paint()
-    c.restore()
-    s.write_to_png(f'{OUT}/title.png')
-
-
-# ---------- header band ----------
 def header():
-    W, H = 240, 20
-    s, c = surface(W, H)
-    rrect(c, 0.5, 0.5, W - 1, H - 1, 6)
-    c.set_source_rgba(*rgba('#0B1426', 0.55))
-    c.fill()
-    g = cairo.LinearGradient(0, 0, W, 0)
-    g.add_color_stop_rgba(0, *rgba('#A9DEFF', 0.0))
-    g.add_color_stop_rgba(0.5, *rgba('#BFD9FF', 0.45))
-    g.add_color_stop_rgba(1, *rgba('#C7B6FF', 0.0))
+    W, H = 240, 16
+    s, c = surf(W, H)
+    g = cairo.LinearGradient(0, 0, 0, H)
+    g.add_color_stop_rgba(0, *rgba('#7A5F2C', 0.95))
+    g.add_color_stop_rgba(1, *rgba('#5E4820', 0.95))
+    c.rectangle(0, 0, W, H)
     c.set_source(g)
-    c.rectangle(10, H - 2, W - 20, 1)
+    c.fill()
+    c.set_source_rgba(*rgba(GOLD, 0.9))
+    c.rectangle(0, H - 1, W, 1)
     c.fill()
     s.write_to_png(f'{OUT}/header.png')
 
 
-# ---------- cells ----------
-STYLES = {
-    'normal': dict(fill=('#FFFFFF', 0.055, '#FFFFFF', 0.035), border=('#DDEBFF', 0.13), accent=None),
-    'first': dict(fill=('#FFD978', 0.40, '#FFB45E', 0.26), border=('#FFE29A', 0.80), accent='#FFD25C'),
-    'second': dict(fill=('#E9F1FB', 0.32, '#A9BBD3', 0.20), border=('#EEF4FC', 0.75), accent='#E4EEFA'),
-    'third': dict(fill=('#FFC39A', 0.36, '#E08A5E', 0.22), border=('#FFCBA6', 0.78), accent='#FFAE78'),
+ROWS = {
+    'normal': ('#2B2518', '#231E13', '#4A3D22'),
+    'first': ('#C99A3E', '#A97D2C', '#F1CF7A'),
+    'second': ('#6F7A8C', '#596374', '#B9C3D2'),
+    'third': ('#9A6440', '#7E4F31', '#D69A6E'),
 }
 
 
 def cell(kind, part, W, H):
-    st = STYLES[kind]
-    s, c = surface(W, H)
-    rad = 6
-    rrect(c, 0.5, 0.5, W - 1, H - 1, rad)
-    f1, a1, f2, a2 = st['fill']
-    g = cairo.LinearGradient(0, 0, W, 0) if part != 'place' else cairo.LinearGradient(0, 0, 0, H)
-    g.add_color_stop_rgba(0, *rgba(f1, a1))
-    g.add_color_stop_rgba(1, *rgba(f2, a2))
+    top, bot, line = ROWS[kind]
+    s, c = surf(W, H)
+    g = cairo.LinearGradient(0, 0, 0, H)
+    g.add_color_stop_rgba(0, *rgba(top, 0.95))
+    g.add_color_stop_rgba(1, *rgba(bot, 0.95))
+    c.rectangle(0, 0, W, H)
     c.set_source(g)
-    c.fill_preserve()
-    bc, ba = st['border']
-    c.set_source_rgba(*rgba(bc, ba))
-    c.set_line_width(1.0)
-    c.stroke()
-    # top soft shine
-    c.save()
-    rrect(c, 1, 1, W - 2, H / 2, rad - 1)
-    c.clip()
-    hg = cairo.LinearGradient(0, 0, 0, H / 2)
-    hg.add_color_stop_rgba(0, 1, 1, 1, 0.10 if kind != 'normal' else 0.05)
-    hg.add_color_stop_rgba(1, 1, 1, 1, 0.0)
-    c.set_source(hg)
-    c.paint()
-    c.restore()
-    if st['accent'] and part == 'place':
-        # medal glow behind the number
-        rg = cairo.RadialGradient(W / 2, H / 2, 1, W / 2, H / 2, H * 0.75)
-        rg.add_color_stop_rgba(0, *rgba(st['accent'], 0.55))
-        rg.add_color_stop_rgba(1, *rgba(st['accent'], 0.0))
-        c.save()
-        rrect(c, 1, 1, W - 2, H - 2, rad - 1)
-        c.clip()
-        c.set_source(rg)
-        c.paint()
-        c.restore()
+    c.fill()
+    # gold column separators + row lines
+    c.set_source_rgba(*rgba(GOLD, 0.85 if kind == 'normal' else 0.55))
+    c.rectangle(0, 0, 1, H); c.fill()
+    c.rectangle(W - 1, 0, 1, H); c.fill()
+    c.set_source_rgba(*rgba(line, 0.9))
+    c.rectangle(0, H - 1, W, 1); c.fill()
+    if kind != 'normal':
+        c.set_source_rgba(1, 1, 1, 0.12)
+        c.rectangle(1, 0, W - 2, 1); c.fill()
     s.write_to_png(f'{OUT}/{part}_{kind}.png')
 
 
 def personal():
-    W, H = 240, 20
-    s, c = surface(W, H)
-    rrect(c, 0.5, 0.5, W - 1, H - 1, 7)
-    g = cairo.LinearGradient(0, 0, W, 0)
-    g.add_color_stop_rgba(0, *rgba('#7DD3FC', 0.22))
-    g.add_color_stop_rgba(1, *rgba('#B9A6FF', 0.20))
-    c.set_source(g)
-    c.fill_preserve()
-    b = cairo.LinearGradient(0, 0, W, 0)
-    b.add_color_stop_rgba(0, *rgba('#A9E4FF', 0.60))
-    b.add_color_stop_rgba(1, *rgba('#CDBEFF', 0.55))
-    c.set_source(b)
-    c.set_line_width(1.0)
-    c.stroke()
+    W, H = 240, 16
+    s, c = surf(W, H)
+    g = cairo.LinearGradient(0, 0, 0, H)
+    g.add_color_stop_rgba(0, *rgba('#4E3E1F', 0.95))
+    g.add_color_stop_rgba(1, *rgba('#3D3017', 0.95))
+    c.rectangle(0, 0, W, H); c.set_source(g); c.fill()
+    c.set_source_rgba(*rgba(GOLD, 0.95))
+    c.rectangle(0, 0, W, 1); c.fill()
+    c.rectangle(0, H - 1, W, 1); c.fill()
+    c.rectangle(0, 0, 1, H); c.fill()
+    c.rectangle(W - 1, 0, 1, H); c.fill()
     s.write_to_png(f'{OUT}/personal.png')
 
 
-board(); title(); header(); personal()
-for k in STYLES:
-    cell(k, 'place', 42, 20)
-    cell(k, 'name', 252, 20)
-    cell(k, 'value', 116, 20)
+def footer():
+    W, H = 200, 18
+    s, c = surf(W, H)
+    box(c, 0, 0, W, H, rgba('#17130D', 0.92), rgba(GOLD, 1.0), 2)
+    s.write_to_png(f'{OUT}/footer.png')
+
+
+# ---- 8x8 pixel icons ----
+ICONS = {
+    'person': ["...##...", "..####..", "..####..", "...##...", "..####..", ".######.", ".######.", "........"],
+    'sword': [".......#", "......##", ".....##.", "#..##...", ".###....", "..##....", ".#.##...", "#......."],
+    'coin': ["..####..", ".#oooo#.", "#oo##oo#", "#o#oo#o#", "#o#oo#o#", "#oo##oo#", ".#oooo#.", "..####.."],
+    'clock': ["..####..", ".#....#.", "#...#..#", "#...#..#", "#...###.", "#......#", ".#....#.", "..####.."],
+    'refresh': ["..####.#", ".#....##", "#....###", "#.......", ".......#", "###....#", "##....#.", "#.####.."],
+}
+COL = {
+    'person': {'#': (235, 235, 235, 255)},
+    'sword': {'#': (255, 120, 120, 255)},
+    'coin': {'#': (196, 140, 40, 255), 'o': (255, 214, 110, 255)},
+    'clock': {'#': (150, 205, 255, 255)},
+    'refresh': {'#': (240, 240, 240, 255)},
+}
+
+
+def icons():
+    for n, rows in ICONS.items():
+        im = Image.new('RGBA', (8, 8), (0, 0, 0, 0))
+        for y, r in enumerate(rows):
+            for x, ch in enumerate(r):
+                if ch in COL[n]:
+                    im.putpixel((x, y), COL[n][ch])
+        im.save(f'{OUT}/icon_{n}.png')
+
+
+board(); header(); personal(); footer(); icons()
+for k in ROWS:
+    cell(k, 'place', 40, 16)
+    cell(k, 'name', 240, 16)
+    cell(k, 'value', 110, 16)
 print(sorted(os.listdir(OUT)))
