@@ -1,0 +1,16 @@
+name: OKSMPCases
+version: '1.0.0'
+main: dev.oksmp.cases.OKCasesPlugin
+api-version: '1.21'
+author: OKSMP
+description: Кейсы OKSMP с анимациями (круг для доната, подъём для титулов и коинов)
+softdepend: [PlaceholderAPI, LuckPerms, PlayerPoints]
+commands:
+  case:
+    description: Кейсы
+    usage: /case <keys|claim|give|set|remove|loot|reload>
+    aliases: [cases, кейс]
+permissions:
+  cases.admin:
+    description: Админ-команды кейсов
+    default: op

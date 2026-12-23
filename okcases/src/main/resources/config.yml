@@ -1,0 +1,66 @@
+# ============================================================
+#  OKSMPCases — кейсы с анимациями
+#  Кейсы и награды настраиваются в разделе cases (формат как у CasesPlugin).
+#  У каждого кейса можно указать animation: circle (по кругу, как донат-кейс)
+#  или lift (подъём с перебором, как титулы/коины). По умолчанию donate = circle, остальные = lift.
+# ============================================================
+animation: true
+history-size: 28
+
+hologram:
+  enabled: true
+  height: 1.5
+  message: '%casetitle%'
+
+animations:
+  circle:
+    radius: 1.5          # радиус круга наград
+    height: 0.55         # высота круга над кейсом
+    max-items: 8         # сколько наград на круге
+    spawn-interval: 3    # тиков между появлением наград
+    spin-ticks: 130      # сколько крутится (тики)
+    start-speed: 14      # стартовая скорость (градусов за тик)
+    reveal-ticks: 16     # подъём выигрыша
+    hold-ticks: 60       # сколько висит выигрыш
+    down-ticks: 12       # возврат в кейс
+  lift:
+    lift-ticks: 30       # подъём предмета
+    lift-height: 1.3     # высота подъёма
+    spin-ticks: 100      # сколько перебираются награды
+    first-interval: 2    # первый интервал смены (тики)
+    interval-growth: 1.13 # насколько замедляется каждая смена
+    hold-ticks: 60
+    drop-ticks: 16
+  sounds:
+    open: BLOCK_CHEST_OPEN
+    close: BLOCK_CHEST_CLOSE
+    circle-appear: BLOCK_NOTE_BLOCK_BELL
+    circle-tick: BLOCK_NOTE_BLOCK_HAT
+    circle-reveal: BLOCK_BEACON_POWER_SELECT
+    lift: BLOCK_BEACON_ACTIVATE
+    lift-tick: BLOCK_NOTE_BLOCK_PLING
+    win: ENTITY_PLAYER_LEVELUP
+
+menu:
+  border-material: ORANGE_STAINED_GLASS_PANE
+  border-name: ' '
+  open-name: '&#7DD3FC★ &fОткрыть %casedisplayname%'
+  open-lore:
+  - ''
+  - '&#A0E9FFДоступные награды:'
+  - '%rewards%'
+  - ''
+  - '&#7DD3FC★ &fВаши ключи: &e%keys%'
+  - '  &7Нажмите, чтобы открыть кейс!'
+  chance-line: '&8▸ %reward% &7- &f%chance%%'
+  preview-name: '&#7DD3FCВсе награды'
+  history-name: '&#7DD3FC%player%'
+  history-lore:
+  - '&#7DD3FC▏ &fНаграда: %groupdisplayname%'
+  - '&#7DD3FC▏ &fВремя: &7%time%'
+  date-format: dd.MM HH:mm
+
+messages:
+  prefix: '<gray>[Кейсы] </gray>'
+  win: '<green>Вам выпало: <reset>%reward%'
+  broadcast: '<yellow>%player% выбил из кейса %case%<yellow>: <reset>%reward%'
