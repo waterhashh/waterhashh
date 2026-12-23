@@ -159,8 +159,9 @@ def button(label, sel):
     tw = text_w(label, bold=sel)
     w = text_w(label, bold=True) + 9
     if sel:
+        tw = text_w(label)
         im = notched(w, BTN_H, (184, 134, 40, 255), GOLD_L, (150, 106, 28, 255))
-        draw_text(im, (w - tw) // 2, 4, label, (255, 244, 214, 255), bold=True)
+        draw_text(im, (w - tw) // 2, 4, label, (255, 248, 226, 255))
     else:
         im = notched(w, BTN_H, (24, 20, 14, 246), GOLD, (52, 42, 24, 255))
         draw_text(im, (w - tw) // 2, 4, label, (228, 222, 208, 255))
@@ -238,7 +239,7 @@ add('\ue102', 'row_s', row('s'), 10)
 add('\ue103', 'row_b', row('b'), 10)
 add('\ue104', 'header', header(), 12)
 add('\ue105', 'personal', personal(), 10)
-add('\ue106', 'footer', notched(170, 15, (24, 20, 14, 246), GOLD, (52, 42, 24, 255)), 10)
+add('\ue106', 'footer', notched(200, 15, (24, 20, 14, 246), GOLD, (52, 42, 24, 255)), 10)
 t = title()
 add('\ue110', 'title', t, t.height - 3)
 for i, n in enumerate(['person', 'coin', 'clock', 'sword', 'refresh']):

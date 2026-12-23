@@ -22,7 +22,7 @@ final class Glyphs {
     static final char I_PERSON = '\ue120', I_COIN = '\ue121', I_CLOCK = '\ue122', I_SWORD = '\ue123', I_REFRESH = '\ue124';
 
     /** Texture widths in px (must match the resource pack). Advance of a bitmap glyph = width + 1. */
-    static final int BOARD_W = 256, FOOTER_W = 170, TITLE_W = 152, ICON_W = 8;
+    static final int BOARD_W = 256, FOOTER_W = 200, TITLE_W = 152, ICON_W = 8;
     static final int[] BUTTON_W = {57, 85, 64};
 
     static char button(int index, boolean selected) {

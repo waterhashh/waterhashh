@@ -41,6 +41,7 @@ public final class TopBoardPlugin extends JavaPlugin implements Listener {
     private BukkitTask tickTask;
     private long nextRefreshAt;
     private boolean papi;
+    private static java.lang.reflect.Method papiMethod;
 
     @Override
     public void onEnable() {
@@ -175,7 +176,12 @@ public final class TopBoardPlugin extends JavaPlugin implements Listener {
     private String parse(OfflinePlayer p, String s) {
         if (s == null || s.isEmpty()) return "";
         try {
-            return me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(p, s);
+            if (papiMethod == null) {
+                papiMethod = Class.forName("me.clip.placeholderapi.PlaceholderAPI")
+                        .getMethod("setPlaceholders", OfflinePlayer.class, String.class);
+            }
+            Object r = papiMethod.invoke(null, p, s);
+            return r == null ? "" : r.toString();
         } catch (Throwable t) {
             return "";
         }
