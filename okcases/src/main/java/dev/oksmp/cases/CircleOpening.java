@@ -25,14 +25,18 @@ final class CircleOpening extends Opening {
     private final TextDisplay[] names;
     private final double[] base; // base angle per spin tick
     private final double spacing, target;
+    private final Location ringCenter;
+    private final double fx, fz, rx, rz; // facing (towards player) and right vectors
+    private final float itemYaw;
     private int phase = 0, phaseStart = 0, lastSlot = Integer.MIN_VALUE;
     private TextDisplay bigName;
 
     CircleOpening(OKCasesPlugin plugin, Player player, Block block, Model.CaseDef def, Model.Reward winner) {
         super(plugin, player, block, def, winner);
         ConfigurationSection c = plugin.getConfig().getConfigurationSection("animations.circle");
-        radius = c == null ? 1.5 : c.getDouble("radius", 1.5);
-        height = c == null ? 0.55 : c.getDouble("height", 0.55);
+        radius = c == null ? 1.6 : c.getDouble("radius", 1.6);
+        height = c == null ? 0.45 : c.getDouble("height", 0.45);
+        double forward = c == null ? 0.8 : c.getDouble("forward", 0.8);
         spawnInterval = c == null ? 3 : c.getInt("spawn-interval", 3);
         spinTicks = c == null ? 130 : c.getInt("spin-ticks", 130);
         startSpeed = c == null ? 14 : c.getDouble("start-speed", 14);
@@ -56,7 +60,15 @@ final class CircleOpening extends Opening {
         items = new ItemDisplay[count];
         names = new TextDisplay[count];
         spacing = 360.0 / count;
-        target = angleToPlayer();
+        // vertical wheel facing the player; snapped to the nearest side of the case block
+        double a = Math.toRadians(angleToPlayer());
+        double dx = Math.cos(a), dz = Math.sin(a);
+        if (Math.abs(dx) >= Math.abs(dz)) { dx = Math.signum(dx); dz = 0; } else { dz = Math.signum(dz); dx = 0; }
+        fx = dx; fz = dz;
+        rx = -fz; rz = fx;
+        itemYaw = (float) Math.toDegrees(Math.atan2(-fx, fz));
+        ringCenter = block.getLocation().add(0.5, 0.5 + height, 0.5).add(fx * forward, 0, fz * forward);
+        target = 90.0; // the winner stops at the top of the wheel
 
         // deceleration curve; total rotation S is known, so the start angle is chosen to land on the winner
         base = new double[spinTicks + 1];
@@ -73,13 +85,16 @@ final class CircleOpening extends Opening {
         for (int t = 0; t < spinTicks; t++) base[t + 1] = base[t] + speed[t];
     }
 
-    private Location pos(int i, double baseAngle, double y) {
+    private Location pos(int i, double baseAngle, double wobble) {
         double a = Math.toRadians(baseAngle + i * spacing);
-        return center.clone().add(Math.cos(a) * radius, y, Math.sin(a) * radius);
+        double h = Math.cos(a) * radius, v = Math.sin(a) * radius;
+        Location l = ringCenter.clone().add(rx * h + fx * wobble, v, rz * h + fz * wobble);
+        l.setYaw(itemYaw);
+        return l;
     }
 
-    private float facing(Location l) { // item faces outwards
-        return (float) Math.toDegrees(Math.atan2(-(l.getX() - center.getX()), l.getZ() - center.getZ()));
+    private float facing(Location l) {
+        return itemYaw;
     }
 
     @Override
@@ -91,13 +106,13 @@ final class CircleOpening extends Opening {
                     int i = t / spawnInterval;
                     if (i < count) {
                         Model.Reward r = ring.get(i);
-                        Location l = pos(i, base[0], height);
+                        Location l = pos(i, base[0], 0);
                         l.setYaw(facing(l));
                         items[i] = item(l, r.displayItem(), 0.01f);
-                        animate(items[i], tr(0.6f, 0), 5);
+                        animate(items[i], tr(0.62f, 0), 5);
                         if (r.glow) items[i].setGlowing(true);
-                        names[i] = text(l.clone().add(0, 0.5, 0), Text.parse(r.name), 0.01f);
-                        animate(names[i], tr(0.55f, 0), 5);
+                        names[i] = text(l.clone().add(0, 0.48, 0), Text.parse(r.name), 0.01f);
+                        animate(names[i], tr(0.5f, 0), 5);
                         world.spawnParticle(Particle.END_ROD, l, 6, 0.1, 0.1, 0.1, 0.02);
                         sound("circle-appear", 0.8f, 0.8f + 0.1f * i);
                     }
@@ -108,10 +123,10 @@ final class CircleOpening extends Opening {
                 if (t > spinTicks) { next(); break; }
                 double b = base[Math.min(t, spinTicks)];
                 for (int i = 0; i < count; i++) {
-                    Location l = pos(i, b, height + 0.08 * Math.sin((tick + i * 7) / 6.0));
+                    Location l = pos(i, b, 0.04 * Math.sin((tick + i * 7) / 6.0));
                     l.setYaw(facing(l));
                     items[i].teleport(l);
-                    names[i].teleport(l.clone().add(0, 0.5, 0));
+                    names[i].teleport(l.clone().add(0, 0.48, 0));
                 }
                 int slot = (int) Math.floor((target - b) / spacing + 0.5);
                 if (slot != lastSlot && t > 0) sound("circle-tick", 0.7f, 1.3f + 0.4f * (float) t / spinTicks);
@@ -130,14 +145,13 @@ final class CircleOpening extends Opening {
                     items[0] = win; // keep a reference for the next phases
                     win.setGlowing(true);
                     win.setTeleportDuration(revealTicks);
-                    Location top = center.clone().add(0, 1.05, 0);
-                    top.setYaw(facing(pos(w, base[spinTicks], 0)));
+                    Location top = revealPos();
                     win.teleport(top);
                     animate(win, tr(0.95f, 0), revealTicks);
                     sound("circle-reveal", 1f, 1f);
                 }
                 if (t == revealTicks) {
-                    Location top = center.clone().add(0, 1.05, 0);
+                    Location top = revealPos();
                     bigName = text(top.clone().add(0, 0.75, 0), winnerName(), 0.01f);
                     animate(bigName, tr(1.6f, 0), 6);
                     burst(top);
@@ -148,7 +162,7 @@ final class CircleOpening extends Opening {
                 }
                 if (t >= revealTicks + holdTicks) next();
                 if (t > revealTicks && t % 4 == 0) {
-                    Location top = center.clone().add(0, 1.05, 0);
+                    Location top = revealPos();
                     top.setYaw((float) ((tick * 6) % 360));
                     items[0].setTeleportDuration(4);
                     items[0].teleport(top);
@@ -158,7 +172,7 @@ final class CircleOpening extends Opening {
                 if (t == 0) {
                     if (bigName != null) animate(bigName, tr(0.0f, 0), 6);
                     items[0].setTeleportDuration(downTicks);
-                    items[0].teleport(center.clone().add(0, -0.4, 0));
+                    items[0].teleport(block.getLocation().add(0.5, 0.6, 0.5));
                     animate(items[0], tr(0.2f, 0), downTicks);
                     sound("close", 1f, 1f);
                 }
@@ -167,6 +181,12 @@ final class CircleOpening extends Opening {
             default -> { return false; }
         }
         return true;
+    }
+
+    private Location revealPos() {
+        Location l = ringCenter.clone().add(0, 0.55, 0);
+        l.setYaw(itemYaw);
+        return l;
     }
 
     private double dist(int i) {

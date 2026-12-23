@@ -1,5 +1,5 @@
 name: OKSMPCases
-version: '1.0.0'
+version: '1.0.1'
 main: dev.oksmp.cases.OKCasesPlugin
 api-version: '1.21'
 author: OKSMP
