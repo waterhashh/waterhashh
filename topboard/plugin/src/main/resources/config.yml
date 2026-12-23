@@ -1,0 +1,41 @@
+# OKSMPTopBoard
+# Табло ставится командой /oktop create (встань по центру постройки, лицом к табло).
+board:
+  world: ''
+  x: 0.0
+  y: 0.0
+  z: 0.0
+  yaw: 0.0
+
+# 1 пиксель текстуры = 0.025 * scale блока. При 0.75 табло ~4.8 блока в ширину.
+scale: 0.75
+# Как часто обновлять топы (секунды)
+refresh-seconds: 300
+# С какого расстояния игрок видит свою строку «ваше место» (блоки)
+personal-distance: 24
+# До какого места искать игрока в топе богатых для строки «ваше место»
+rich-scan-limit: 3000
+
+tabs:
+  rich:
+    header: "баланс"
+    icon: coin
+    name: "%xmoney_top_{place}_name%"
+    value: "%xmoney_top_{place}_balance_raw%"
+    personal-value: "%xmoney_balance_raw%"
+    # пусто = место считается по списку имён
+    personal-position: ""
+  time:
+    header: "время, ч"
+    icon: clock
+    name: "%ajlb_lb_statistic_hours_played_{place}_alltime_name%"
+    value: "%ajlb_lb_statistic_hours_played_{place}_alltime_value%"
+    personal-value: "%ajlb_value_statistic_hours_played_alltime%"
+    personal-position: "%ajlb_position_statistic_hours_played_alltime%"
+  kills:
+    header: "убийства"
+    icon: sword
+    name: "%ajlb_lb_statistic_player_kills_{place}_alltime_name%"
+    value: "%ajlb_lb_statistic_player_kills_{place}_alltime_value%"
+    personal-value: "%ajlb_value_statistic_player_kills_alltime%"
+    personal-position: "%ajlb_position_statistic_player_kills_alltime%"

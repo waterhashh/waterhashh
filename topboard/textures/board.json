@@ -1,0 +1,198 @@
+{
+ "providers": [
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/row_n.png",
+   "height": 13,
+   "ascent": 10,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/row_g.png",
+   "height": 13,
+   "ascent": 10,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/row_s.png",
+   "height": 13,
+   "ascent": 10,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/row_b.png",
+   "height": 13,
+   "ascent": 10,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/header.png",
+   "height": 15,
+   "ascent": 12,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/personal.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/footer.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/title.png",
+   "height": 22,
+   "ascent": 19,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/icon_person.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/icon_coin.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/icon_clock.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/icon_sword.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/icon_refresh.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/btn_rich_n.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/btn_rich_s.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/btn_time_n.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/btn_time_s.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/btn_kills_n.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "oksmp:font/topboard/btn_kills_s.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "space",
+   "advances": {
+    "": -1,
+    "": 1,
+    "": -2,
+    "": 2,
+    "": -4,
+    "": 4,
+    "": -8,
+    "": 8,
+    "": -16,
+    "": 16,
+    "": -32,
+    "": 32,
+    "": -64,
+    "": 64,
+    "": -128,
+    "": 128,
+    "": -256,
+    "": 256
+   }
+  }
+ ]
+}

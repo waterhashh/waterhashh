@@ -1,0 +1,15 @@
+name: OKSMPTopBoard
+version: '1.0.0'
+main: dev.oksmp.topboard.TopBoardPlugin
+api-version: '1.21'
+author: OKSMP
+description: Табло топов OKSMP (богатые, время в игре, убийства)
+softdepend: [PlaceholderAPI, ajLeaderboards, xMoney]
+commands:
+  oktop:
+    description: Управление табло топов
+    usage: /oktop <create|remove|refresh|reload|move|rotate>
+    permission: oksmp.top.admin
+permissions:
+  oksmp.top.admin:
+    default: op
