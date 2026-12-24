@@ -1,0 +1,290 @@
+menu_title: '&#01D2F8Б&#01D4F3е&#01D6EEс&#01D9E9п&#01DBE4л&#01DDDFа&#01DFDAт&#01E2D5н&#01E4D0ы&#01E6CCе &#01EBC2н&#01EDBDа&#01EFB8г&#01F1B3р&#01F4AEа&#01F6A9д&#01F8A4ы'
+open_command: free
+size: 54
+register_command: true
+open_commands:
+- '[meta] set free_anim INTEGER 0'
+- '[meta] set free_anim INTEGER 1 <delay=2>'
+- '[refresh] <delay=2>'
+- '[sound] ENTITY_EXPERIENCE_ORB_PICKUP 0.4 0.9 <delay=2>'
+- '[meta] set free_anim INTEGER 2 <delay=4>'
+- '[refresh] <delay=4>'
+- '[sound] ENTITY_EXPERIENCE_ORB_PICKUP 0.4 1.0 <delay=4>'
+- '[meta] set free_anim INTEGER 3 <delay=6>'
+- '[refresh] <delay=6>'
+- '[sound] ENTITY_EXPERIENCE_ORB_PICKUP 0.4 1.1 <delay=6>'
+- '[meta] set free_anim INTEGER 4 <delay=8>'
+- '[refresh] <delay=8>'
+- '[sound] ENTITY_EXPERIENCE_ORB_PICKUP 0.4 1.2 <delay=8>'
+- '[meta] set free_anim INTEGER 5 <delay=10>'
+- '[refresh] <delay=10>'
+- '[sound] ENTITY_EXPERIENCE_ORB_PICKUP 0.4 1.3 <delay=10>'
+- '[meta] set free_anim INTEGER 6 <delay=12>'
+- '[refresh] <delay=12>'
+- '[sound] ENTITY_EXPERIENCE_ORB_PICKUP 0.4 1.4 <delay=12>'
+items:
+  row0:
+    material: ORANGE_STAINED_GLASS_PANE
+    slots: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    display_name: ' '
+    hide_tooltip: true
+    priority: 1
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '1'
+  row1:
+    material: ORANGE_STAINED_GLASS_PANE
+    slots: [9, 17]
+    display_name: ' '
+    hide_tooltip: true
+    priority: 1
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '2'
+  row2:
+    material: ORANGE_STAINED_GLASS_PANE
+    slots: [18, 26]
+    display_name: ' '
+    hide_tooltip: true
+    priority: 1
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '3'
+  row3:
+    material: ORANGE_STAINED_GLASS_PANE
+    slots: [27, 35]
+    display_name: ' '
+    hide_tooltip: true
+    priority: 1
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '4'
+  row4:
+    material: ORANGE_STAINED_GLASS_PANE
+    slots: [36, 44]
+    display_name: ' '
+    hide_tooltip: true
+    priority: 1
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '5'
+  row5:
+    material: ORANGE_STAINED_GLASS_PANE
+    slots: [46, 47, 48, 49, 50, 51, 52, 53]
+    display_name: ' '
+    hide_tooltip: true
+    priority: 1
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '6'
+  info:
+    slot: 12
+    material: BOOK
+    display_name: '&#01D2F8Как получить награды'
+    lore:
+    - ''
+    - '&7Скоро здесь будет описание'
+    hide_attributes: true
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '2'
+  profile:
+    slot: 14
+    material: head-%player_name%
+    display_name: '&#01D2F8%player_name%'
+    hide_attributes: true
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '2'
+  reward_1:
+    slot: 20
+    material: basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYTBhMTllMjNkMjFmMmRiMDYzY2M1NWU5OWFlODc0ZGM4YjIzYmU3NzliZTM0ZTUyZTdjN2I5YTI1In19fQ==
+    display_name: '&#01D2F8Награда #1'
+    lore:
+    - ''
+    - '&7Описание награды скоро появится'
+    hide_attributes: true
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '3'
+  reward_2:
+    slot: 21
+    material: basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvY2M1OTZhNDFkYWVhNTFiZTJlOWZlYzdkZTJkODkwNjhlMmZhNjFjOWQ1N2E4YmRkZTQ0YjU1OTM3YjYwMzcifX19
+    display_name: '&#01D2F8Награда #2'
+    lore:
+    - ''
+    - '&7Описание награды скоро появится'
+    hide_attributes: true
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '3'
+  reward_3:
+    slot: 22
+    material: basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjg1ZDRmZGE1NmJmZWI4NTEyNDQ2MGZmNzJiMjUxZGNhOGQxZGViNjU3ODA3MGQ2MTJiMmQzYWRiZjVhOCJ9fX0=
+    display_name: '&#01D2F8Награда #3'
+    lore:
+    - ''
+    - '&7Описание награды скоро появится'
+    hide_attributes: true
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '3'
+  reward_4:
+    slot: 23
+    material: basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNzRlZTdkOTU0ZWIxNGE1Y2NkMzQ2MjY2MjMxYmY5YTY3MTY1MjdiNTliYmNkNzk1NmNlZjA0YTlkOWIifX19
+    display_name: '&#01D2F8Награда #4'
+    lore:
+    - ''
+    - '&7Описание награды скоро появится'
+    hide_attributes: true
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '3'
+  reward_5:
+    slot: 24
+    material: basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjY4MmEzYWU5NDgzNzRlMDM3ZTNkN2RkNjg3ZDU5ZDE4NWRkMmNjOGZjMDlkZmViNDJmOThmOGQyNTllNWMzIn19fQ==
+    display_name: '&#01D2F8Награда #5'
+    lore:
+    - ''
+    - '&7Описание награды скоро появится'
+    hide_attributes: true
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '3'
+  reward_6:
+    slot: 30
+    material: basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNGVhMzBjMjRjNjBiM2JjMWFmNjU4ZWY2NjFiNzcxYzQ4ZDViOWM5ZTI4MTg4Y2Y5ZGU5ZjgzMjQyMmU1MTAifX19
+    display_name: '&#01D2F8Награда #6'
+    lore:
+    - ''
+    - '&7Описание награды скоро появится'
+    hide_attributes: true
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '4'
+  reward_7:
+    slot: 31
+    material: basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNGVhMzBjMjRjNjBiM2JjMWFmNjU4ZWY2NjFiNzcxYzQ4ZDViOWM5ZTI4MTg4Y2Y5ZGU5ZjgzMjQyMmU1MTAifX19
+    display_name: '&#01D2F8Награда #7'
+    lore:
+    - ''
+    - '&7Описание награды скоро появится'
+    hide_attributes: true
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '4'
+  reward_8:
+    slot: 32
+    material: basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNjZhYmFmZDAyM2YyMzBlNDQ4NWFhZjI2ZTE5MzY4ZjU5ODBkNGYxNGE1OWZjYzZkMTFhNDQ2Njk5NDg5MiJ9fX0=
+    display_name: '&#01D2F8Награда #8'
+    lore:
+    - ''
+    - '&7Описание награды скоро появится'
+    hide_attributes: true
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '4'
+  reward_9:
+    slot: 39
+    material: basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOGQ3OTEwZTEwMzM0Zjg5MGE2MjU0ODNhYzBjODI0YjVlNGExYTRiMTVhOTU2MzI3YTNlM2FlNDU4ZDllYTQifX19
+    display_name: '&#01D2F8Награда #9'
+    lore:
+    - ''
+    - '&7Описание награды скоро появится'
+    hide_attributes: true
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '5'
+  reward_10:
+    slot: 40
+    material: basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOTExNWE4ODYxZDY1NTdkMjg3M2ZlYzgyMzI3ZWExZDQ2NDNlMmZmMTkxZGJmMWVmOTE5Zjk0YTU0NSJ9fX0=
+    display_name: '&#01D2F8Награда #10'
+    lore:
+    - ''
+    - '&7Описание награды скоро появится'
+    hide_attributes: true
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '5'
+  reward_11:
+    slot: 41
+    material: basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjRiYzk1ZmJlZDUzNWY1Yzk0NmI4NmQ5ODE2ZGE0NTFlNGY2NjIyMTY4NDBiOGUwZmRiN2Q0MWI0ZDQ5ODAifX19
+    display_name: '&#01D2F8Награда #11'
+    lore:
+    - ''
+    - '&7Описание награды скоро появится'
+    hide_attributes: true
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '5'
+  close:
+    slot: 45
+    material: BARRIER
+    display_name: '&#FF5E62Закрыть'
+    hide_attributes: true
+    left_click_commands:
+    - '[sound] UI_BUTTON_CLICK'
+    - '[close]'
+    view_requirement:
+      requirements:
+        anim:
+          type: '>='
+          input: '%deluxemenus_meta_free_anim_INTEGER_0%'
+          output: '6'
