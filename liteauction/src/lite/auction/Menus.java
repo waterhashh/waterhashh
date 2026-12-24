@@ -173,7 +173,7 @@ public final class Menus {
             inv.setItem(45, Util.item(Material.JIGSAW, "&eСортировка", sl));
             inv.setItem(46, Util.item(Material.ENDER_CHEST, "&eМои товары", List.of("",
                     "&fВыставить предмет на продажу:", "&a/ah sell <цена>", "", "&6➥ &fНажмите, чтобы открыть")));
-            inv.setItem(49, Util.item(Material.SUNFLOWER, "&e[⟳] Обновить", null));
+            inv.setItem(49, Util.item(Material.NETHER_STAR, "&e[⟳] Обновить", null));
             List<String> cl = new ArrayList<>();
             cl.add("");
             for (int i = 0; i < Util.CATEGORY_NAMES.length; i++) cl.add((i == pr[1] ? "&a- " : "&7- ") + Util.CATEGORY_NAMES[i]);
