@@ -179,9 +179,9 @@ public final class Menus {
             for (int i = 0; i < Util.CATEGORY_NAMES.length; i++) cl.add((i == pr[1] ? "&a- " : "&7- ") + Util.CATEGORY_NAMES[i]);
             cl.add("");
             cl.add("&6➥ &fНажмите, чтобы изменить");
-            inv.setItem(50, Util.item(Material.CHEST, "&e" + Util.CATEGORY_NAMES[pr[1]], cl));
-            if (page > 0) inv.setItem(52, head(pl.headBack(), "&e[«] Предыдущая страница", null));
-            if (page < pages - 1) inv.setItem(53, head(pl.headNext(), "&eСледующая страница [»]", null));
+            inv.setItem(53, Util.item(Material.CHEST, "&e" + Util.CATEGORY_NAMES[pr[1]], cl));
+            if (page > 0) inv.setItem(48, head(pl.headBack(), "&e[«] Предыдущая страница", null));
+            inv.setItem(50, head(pl.headNext(), "&eСледующая страница [»]", null));
         }
 
         @Override public void click(InventoryClickEvent e) {
@@ -203,15 +203,15 @@ public final class Menus {
             }
             int[] pr = prefs();
             switch (s) {
-                case 52 -> { if (page > 0) { page--; pl.sound(player, "click"); open(true); } }
-                case 53 -> { if (page < pages - 1) { page++; pl.sound(player, "click"); open(true); } }
+                case 48 -> { if (page > 0) { page--; pl.sound(player, "click"); open(true); } }
+                case 50 -> { if (page < pages - 1) { page++; pl.sound(player, "click"); open(true); } else pl.sound(player, "error"); }
                 case 46 -> { pl.sound(player, "click"); pl.openMine(player); }
                 case 45 -> {
                     pr[0] = (pr[0] + (ct.isRightClick() ? SORT_NAMES.length - 1 : 1)) % SORT_NAMES.length;
                     pl.sound(player, "click"); page = 0; open(true);
                 }
                 case 49 -> { pl.sound(player, "click"); pl.refresh(() -> { if (player.isOnline()) open(true); }); }
-                case 50 -> {
+                case 53 -> {
                     pr[1] = (pr[1] + (ct.isRightClick() ? Util.CATEGORY_IDS.length - 1 : 1)) % Util.CATEGORY_IDS.length;
                     pl.sound(player, "click"); page = 0; open(true);
                 }
