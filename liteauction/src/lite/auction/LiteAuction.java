@@ -145,7 +145,7 @@ public final class LiteAuction extends JavaPlugin implements Listener {
         if (l.seller.equals(p.getUniqueId())) { sound(p, "error"); back.open(false); return; }
         final double cost = n >= l.amount ? l.price : Math.round(l.unitPrice() * n * 100) / 100.0;
         if (eco.getBalance(p) + 1e-6 < cost) {
-            msg(p, "&cНедостаточно монет. Нужно: &e" + Util.money(cost));
+            msg(p, "&cНедостаточно монет. Нужно: &#00d2f9" + Util.money(cost));
             sound(p, "error");
             back.open(false);
             return;
@@ -180,9 +180,9 @@ public final class LiteAuction extends JavaPlugin implements Listener {
                 if (d == null || !d.transactionSuccess()) getLogger().severe("Seller payout failed: " + got.sellerName + " " + cost + " (listing #" + got.id + ")");
                 getLogger().info(name + " bought " + n + "x " + got.material + " from " + got.sellerName + " for " + cost + " (#" + got.id + ")");
                 String itemName = Util.itemName(give);
-                msg(p, "&fВы купили &e" + itemName + " &fx" + n + " за &e" + Util.money(cost) + " монет");
+                msg(p, "&fВы купили &#00d2f9" + itemName + " &fx" + n + " за &#00d2f9" + Util.money(cost) + " монет");
                 sound(p, "buy");
-                String sellerMsg = "&fИгрок &e" + name + " &fкупил ваш товар &e" + itemName + " &fx" + n + " за &e" + Util.money(cost) + " монет";
+                String sellerMsg = "&fИгрок &#00d2f9" + name + " &fкупил ваш товар &#00d2f9" + itemName + " &fx" + n + " за &#00d2f9" + Util.money(cost) + " монет";
                 Player sp = seller.getPlayer();
                 if (sp != null && sp.isOnline()) { msg(sp, sellerMsg); sound(sp, "success"); }
                 else async(() -> { try { storage.addNotice(got.seller, sellerMsg, System.currentTimeMillis()); } catch (Exception ignored) {} });
@@ -204,7 +204,7 @@ public final class LiteAuction extends JavaPlugin implements Listener {
                 ItemStack it = g.item.clone();
                 it.setAmount(g.amount);
                 giveItem(p, it);
-                msg(p, "&fВы забрали &e" + Util.itemName(it) + " &fx" + g.amount);
+                msg(p, "&fВы забрали &#00d2f9" + Util.itemName(it) + " &fx" + g.amount);
                 sound(p, "success");
                 openMine(p);
             });
@@ -230,9 +230,9 @@ public final class LiteAuction extends JavaPlugin implements Listener {
         if (getConfig().getStringList("blacklist").contains(hand.getType().name())) { msg(p, "&cЭтот предмет нельзя продавать на аукционе."); sound(p, "error"); return; }
         double price = Util.parsePrice(priceArg);
         double min = getConfig().getDouble("min-price", 10), max = getConfig().getDouble("max-price", 1e9);
-        if (price < 0) { msg(p, "&cНеверная цена. Пример: &e/ah sell 1500 &cили &e/ah sell 2.5k"); sound(p, "error"); return; }
-        if (price < min) { msg(p, "&cМинимальная цена: &e" + Util.money(min)); sound(p, "error"); return; }
-        if (price > max) { msg(p, "&cМаксимальная цена: &e" + Util.money(max)); sound(p, "error"); return; }
+        if (price < 0) { msg(p, "&cНеверная цена. Пример: &#00d2f9/ah sell 1500 &cили &#00d2f9/ah sell 2.5k"); sound(p, "error"); return; }
+        if (price < min) { msg(p, "&cМинимальная цена: &#00d2f9" + Util.money(min)); sound(p, "error"); return; }
+        if (price > max) { msg(p, "&cМаксимальная цена: &#00d2f9" + Util.money(max)); sound(p, "error"); return; }
         if (!selling.add(p.getUniqueId())) return;
         int lim = limit(p);
         ItemStack item = hand.clone();
@@ -246,7 +246,7 @@ public final class LiteAuction extends JavaPlugin implements Listener {
         async(() -> {
             String err = null;
             try {
-                if (storage.countActive(u, now) >= lim) err = "&cУ вас уже максимум лотов: &e" + (lim == Integer.MAX_VALUE ? "∞" : lim);
+                if (storage.countActive(u, now) >= lim) err = "&cУ вас уже максимум лотов: &#00d2f9" + (lim == Integer.MAX_VALUE ? "∞" : lim);
                 else storage.insert(u, name, item, Util.categoryOf(item), price, now, exp, server);
             } catch (Exception e) {
                 getLogger().warning("sell: " + e.getMessage());
@@ -263,7 +263,7 @@ public final class LiteAuction extends JavaPlugin implements Listener {
                 }
                 getLogger().info(name + " listed " + item.getAmount() + "x " + item.getType() + " for " + price);
                 if (p.isOnline()) {
-                    msg(p, "&fВы выставили &e" + Util.itemName(item) + " &fx" + item.getAmount() + " за &e" + Util.money(price) + " монет");
+                    msg(p, "&fВы выставили &#00d2f9" + Util.itemName(item) + " &fx" + item.getAmount() + " за &#00d2f9" + Util.money(price) + " монет");
                     sound(p, "success");
                 }
             });
@@ -302,13 +302,13 @@ public final class LiteAuction extends JavaPlugin implements Listener {
         if (args.length == 0) { openMain(p, 0); return true; }
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "sell", "продать" -> {
-                if (args.length < 2) { msg(p, "&fИспользование: &e/ah sell <цена>"); return true; }
+                if (args.length < 2) { msg(p, "&fИспользование: &#00d2f9/ah sell <цена>"); return true; }
                 sell(p, args[1]);
             }
             case "my", "mine", "collect", "мои" -> openMine(p);
             default -> {
                 try { openMain(p, Math.max(0, Integer.parseInt(args[0]) - 1)); }
-                catch (NumberFormatException e) { msg(p, "&fКоманды: &e/ah&f, &e/ah sell <цена>&f, &e/ah my"); }
+                catch (NumberFormatException e) { msg(p, "&fКоманды: &#00d2f9/ah&f, &#00d2f9/ah sell <цена>&f, &#00d2f9/ah my"); }
             }
         }
         return true;
@@ -353,7 +353,7 @@ public final class LiteAuction extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTaskLaterAsynchronously(this, () -> {
             try {
                 int n = storage.countReturnable(u);
-                if (n > 0) sync(() -> { if (p.isOnline()) msg(p, "&fУ вас &e" + n + " &fнепроданных товаров. Заберите их: &e/ah my"); });
+                if (n > 0) sync(() -> { if (p.isOnline()) msg(p, "&fУ вас &#00d2f9" + n + " &fнепроданных товаров. Заберите их: &#00d2f9/ah my"); });
             } catch (Exception ignored) {}
         }, 80L);
     }

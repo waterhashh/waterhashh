@@ -55,9 +55,9 @@ public final class Menus {
         List<String> lore = m.hasLore() ? new ArrayList<>(m.getLore()) : new ArrayList<>();
         double cost = count >= l.amount ? l.price : Math.round(l.unitPrice() * count * 100) / 100.0;
         lore.add("");
-        lore.add(Util.c("&8▍ &fПродавец: &6" + l.sellerName));
-        lore.add(Util.c("&8▍ &fЦена: &e" + Util.money(cost) + " монет"));
-        lore.add(Util.c("&8▍ &fЦена за 1 шт.: &e" + Util.money(l.unitPrice()) + "⛃"));
+        lore.add(Util.c("&8▍ &fПродавец: &#00d2f9" + l.sellerName));
+        lore.add(Util.c("&8▍ &fЦена: &#00d2f9" + Util.money(cost) + " монет"));
+        lore.add(Util.c("&8▍ &fЦена за 1 шт.: &#00d2f9" + Util.money(l.unitPrice()) + "⛃"));
         if ("ACTIVE".equals(l.status)) {
             lore.add(Util.c("&8▍ &fДо снятия с продажи:"));
             lore.add(Util.c("&a[" + Util.timeLeft(l.expires - System.currentTimeMillis()) + "]"));
@@ -170,18 +170,18 @@ public final class Menus {
             sl.add("");
             sl.add("&fСледующая сортировка - &aЛКМ");
             sl.add("&fПредыдущая сортировка - &cПКМ");
-            inv.setItem(45, Util.item(Material.JIGSAW, "&eСортировка", sl));
-            inv.setItem(46, Util.item(Material.ENDER_CHEST, "&eМои товары", List.of("",
-                    "&fВыставить предмет на продажу:", "&a/ah sell <цена>", "", "&6➥ &fНажмите, чтобы открыть")));
-            inv.setItem(49, Util.item(Material.NETHER_STAR, "&e[⟳] Обновить", null));
+            inv.setItem(45, Util.item(Material.JIGSAW, "&#00d2f9Сортировка", sl));
+            inv.setItem(46, Util.item(Material.ENDER_CHEST, "&#00d2f9Мои товары", List.of("",
+                    "&fВыставить предмет на продажу:", "&a/ah sell <цена>", "", "&#00d2f9➥ &fНажмите, чтобы открыть")));
+            inv.setItem(49, Util.item(Material.NETHER_STAR, "&#00d2f9[⟳] Обновить", null));
             List<String> cl = new ArrayList<>();
             cl.add("");
             for (int i = 0; i < Util.CATEGORY_NAMES.length; i++) cl.add((i == pr[1] ? "&a- " : "&7- ") + Util.CATEGORY_NAMES[i]);
             cl.add("");
-            cl.add("&6➥ &fНажмите, чтобы изменить");
-            inv.setItem(53, Util.item(Material.CHEST, "&e" + Util.CATEGORY_NAMES[pr[1]], cl));
-            if (page > 0) inv.setItem(48, head(pl.headBack(), "&e[«] Предыдущая страница", null));
-            inv.setItem(50, head(pl.headNext(), "&eСледующая страница [»]", null));
+            cl.add("&#00d2f9➥ &fНажмите, чтобы изменить");
+            inv.setItem(53, Util.item(Material.CHEST, "&#00d2f9" + Util.CATEGORY_NAMES[pr[1]], cl));
+            if (page > 0) inv.setItem(48, head(pl.headBack(), "&#00d2f9[«] Предыдущая страница", null));
+            inv.setItem(50, head(pl.headNext(), "&#00d2f9Следующая страница [»]", null));
         }
 
         @Override public void click(InventoryClickEvent e) {
@@ -193,7 +193,7 @@ public final class Menus {
                 Listing l = lots[s];
                 if (l == null) return;
                 if (l.seller.equals(player.getUniqueId())) {
-                    pl.msg(player, "&fЭто ваш товар. Снять его можно в &eМоих товарах&f.");
+                    pl.msg(player, "&fЭто ваш товар. Снять его можно в &#00d2f9Моих товарах&f.");
                     pl.sound(player, "error");
                     return;
                 }
@@ -243,8 +243,8 @@ public final class Menus {
             ItemMeta m = show.getItemMeta();
             List<String> lore = m.hasLore() ? new ArrayList<>(m.getLore()) : new ArrayList<>();
             lore.add("");
-            lore.add(Util.c("&fВыбрано: &e" + n + " &fиз &e" + l.amount));
-            lore.add(Util.c("&6➥ &fНажмите, чтобы продолжить"));
+            lore.add(Util.c("&fВыбрано: &#00d2f9" + n + " &fиз &#00d2f9" + l.amount));
+            lore.add(Util.c("&#00d2f9➥ &fНажмите, чтобы продолжить"));
             m.setLore(lore); show.setItemMeta(m);
             show.setAmount(Math.min(n, show.getMaxStackSize()));
             inv.setItem(13, show);
@@ -306,17 +306,17 @@ public final class Menus {
                 ItemMeta m = it.getItemMeta();
                 List<String> lore = m.hasLore() ? new ArrayList<>(m.getLore()) : new ArrayList<>();
                 lore.add("");
-                if (active) lore.add(Util.c("&6➥ &fНажмите, чтобы &cснять с продажи"));
-                else { lore.add(Util.c("&7Срок продажи истёк")); lore.add(Util.c("&6➥ &fНажмите, чтобы &aзабрать")); }
+                if (active) lore.add(Util.c("&#00d2f9➥ &fНажмите, чтобы &cснять с продажи"));
+                else { lore.add(Util.c("&7Срок продажи истёк")); lore.add(Util.c("&#00d2f9➥ &fНажмите, чтобы &aзабрать")); }
                 m.setLore(lore); it.setItemMeta(m);
                 inv.setItem(i, it);
             }
-            if (page > 0) inv.setItem(45, head(pl.headBack(), "&e[«] Предыдущая страница", null));
-            if (page < pages - 1) inv.setItem(53, head(pl.headNext(), "&eСледующая страница [»]", null));
-            inv.setItem(49, head(pl.headBack(), "&eНазад", List.of("", "&6➥ &fВернуться на аукцион")));
-            inv.setItem(47, Util.item(Material.BOOK, "&eКак продать", List.of("",
+            if (page > 0) inv.setItem(45, head(pl.headBack(), "&#00d2f9[«] Предыдущая страница", null));
+            if (page < pages - 1) inv.setItem(53, head(pl.headNext(), "&#00d2f9Следующая страница [»]", null));
+            inv.setItem(49, head(pl.headBack(), "&#00d2f9Назад", List.of("", "&#00d2f9➥ &fВернуться на аукцион")));
+            inv.setItem(47, Util.item(Material.BOOK, "&#00d2f9Как продать", List.of("",
                     "&fВозьмите предмет в руку и введите:", "&a/ah sell <цена>", "",
-                    "&fЛотов на продаже: &e" + own.stream().filter(x -> "ACTIVE".equals(x.status)).count() + "&7/&e" + pl.limitText(player))));
+                    "&fЛотов на продаже: &#00d2f9" + own.stream().filter(x -> "ACTIVE".equals(x.status)).count() + "&7/&#00d2f9" + pl.limitText(player))));
             if (player.getOpenInventory().getTopInventory().getHolder() != this) player.openInventory(inv);
         }
         @Override public void click(InventoryClickEvent e) {
