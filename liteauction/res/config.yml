@@ -1,0 +1,54 @@
+# Имя этого сервера (пишется в базу у каждого лота).
+server-name: lite2
+
+database:
+  # mysql или sqlite
+  type: mysql
+  # Брать хост, базу, логин и пароль из конфига другого плагина (путь от папки plugins).
+  # Пусто = взять из секции mysql ниже.
+  credentials-from: xMoney/config.yml
+  # Приставка к таблицам. Серверы с одинаковой приставкой видят общий аукцион.
+  table-prefix: auctiontest_
+  sqlite-file: auction.db
+  mysql:
+    host: localhost
+    port: 3306
+    database: minecraft
+    username: root
+    password: ''
+    properties: ''
+
+prefix: '&#00d2f9Аукцион &8» '
+
+# Как часто подтягивать новые лоты из базы (секунды).
+refresh-seconds: 3
+# Сколько часов лот висит на продаже.
+listing-hours: 48
+min-price: 10
+max-price: 1000000000
+# Лотов на игрока без доната. Права auction.limit.10/25/50/100/unlimited
+# (старые donutauction.limit.* тоже работают).
+default-limit: 5
+
+blacklist:
+  - BEDROCK
+  - BARRIER
+  - COMMAND_BLOCK
+  - CHAIN_COMMAND_BLOCK
+  - REPEATING_COMMAND_BLOCK
+  - COMMAND_BLOCK_MINECART
+  - STRUCTURE_BLOCK
+  - STRUCTURE_VOID
+  - JIGSAW
+  - DEBUG_STICK
+  - LIGHT
+  - SPAWNER
+  - TRIAL_SPAWNER
+  - KNOWLEDGE_BOOK
+
+titles:
+  main: '&#01D2F8А&#01D9E9у&#01E0DBк&#01E6CCц&#01EDBDи&#01F4AEо&#01F8A4н'
+
+heads:
+  back: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNWYxMzNlOTE5MTlkYjBhY2VmZGMyNzJkNjdmZDg3YjRiZTg4ZGM0NGE5NTg5NTg4MjQ0NzRlMjFlMDZkNTNlNiJ9fX0=
+  next: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZTNmYzUyMjY0ZDhhZDllNjU0ZjQxNWJlZjAxYTIzOTQ3ZWRiY2NjY2Y2NDkzNzMyODliZWE0ZDE0OTU0MWY3MCJ9fX0=

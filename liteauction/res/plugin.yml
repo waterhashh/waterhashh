@@ -1,0 +1,15 @@
+name: LiteAuction
+version: 1.0.0
+main: lite.auction.LiteAuction
+api-version: '1.21'
+author: waterhashh
+description: Аукцион с анимацией, общий для нескольких серверов
+softdepend: [Vault, xMoney]
+commands:
+  ah:
+    description: Аукцион
+    aliases: [auction, auc, аук, аукцион]
+    usage: /ah
+permissions:
+  auction.admin:
+    default: op
