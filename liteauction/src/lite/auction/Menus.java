@@ -91,7 +91,7 @@ public final class Menus {
         Main(LiteAuction pl, Player player, int page) {
             super(pl, player);
             this.page = page;
-            this.inv = Bukkit.createInventory(this, 54, Util.c(pl.title("main", "&#01D2F8А&#01D9E9у&#01E0DBк&#01E6CCц&#01EDBDи&#01F4AEо&#01F8A4н")));
+            this.inv = Bukkit.createInventory(this, 54, "Аукцион");
         }
 
         int[] prefs() { return pl.prefs(player.getUniqueId()); }
@@ -134,6 +134,7 @@ public final class Menus {
             }
             drawBottom();
             if (player.getOpenInventory().getTopInventory().getHolder() != this) player.openInventory(inv);
+            try { player.getOpenInventory().setTitle("Аукцион (" + (page + 1) + "/" + pages + ")"); } catch (Throwable ignored) {}
             if (anim != null) anim.cancel();
             if (!animate) {
                 for (int i = 0; i < 45; i++) inv.setItem(i, content[i]);
@@ -161,12 +162,7 @@ public final class Menus {
         }
 
         void drawBottom() {
-            ItemStack filler = Util.pane(Material.GRAY_STAINED_GLASS_PANE);
-            for (int i = 45; i < 54; i++) inv.setItem(i, filler);
-            if (page > 0) inv.setItem(45, head(pl.headBack(), "&e[«] Предыдущая страница", null));
-            if (page < pages - 1) inv.setItem(53, head(pl.headNext(), "&eСледующая страница [»]", null));
-            inv.setItem(47, Util.item(Material.ENDER_CHEST, "&eМои товары", List.of("",
-                    "&fВыставить предмет на продажу:", "&a/ah sell <цена>", "", "&6➥ &fНажмите, чтобы открыть")));
+            for (int i = 45; i < 54; i++) inv.setItem(i, null);
             int[] pr = prefs();
             List<String> sl = new ArrayList<>();
             sl.add("");
@@ -174,18 +170,18 @@ public final class Menus {
             sl.add("");
             sl.add("&fСледующая сортировка - &aЛКМ");
             sl.add("&fПредыдущая сортировка - &cПКМ");
-            inv.setItem(48, Util.item(Material.JIGSAW, "&eСортировка", sl));
+            inv.setItem(45, Util.item(Material.JIGSAW, "&eСортировка", sl));
+            inv.setItem(46, Util.item(Material.ENDER_CHEST, "&eМои товары", List.of("",
+                    "&fВыставить предмет на продажу:", "&a/ah sell <цена>", "", "&6➥ &fНажмите, чтобы открыть")));
             inv.setItem(49, Util.item(Material.SUNFLOWER, "&e[⟳] Обновить", null));
             List<String> cl = new ArrayList<>();
             cl.add("");
             for (int i = 0; i < Util.CATEGORY_NAMES.length; i++) cl.add((i == pr[1] ? "&a- " : "&7- ") + Util.CATEGORY_NAMES[i]);
             cl.add("");
             cl.add("&6➥ &fНажмите, чтобы изменить");
-            cl.add("&7ЛКМ - дальше, ПКМ - назад");
             inv.setItem(50, Util.item(Material.CHEST, "&e" + Util.CATEGORY_NAMES[pr[1]], cl));
-            ItemStack info = Util.item(Material.PAPER, "&eСтраница " + (page + 1) + " из " + pages,
-                    List.of("", "&fТоваров на аукционе: &e" + view().size()));
-            inv.setItem(51, info);
+            if (page > 0) inv.setItem(52, head(pl.headBack(), "&e[«] Предыдущая страница", null));
+            if (page < pages - 1) inv.setItem(53, head(pl.headNext(), "&eСледующая страница [»]", null));
         }
 
         @Override public void click(InventoryClickEvent e) {
@@ -207,10 +203,10 @@ public final class Menus {
             }
             int[] pr = prefs();
             switch (s) {
-                case 45 -> { if (page > 0) { page--; pl.sound(player, "click"); open(true); } }
+                case 52 -> { if (page > 0) { page--; pl.sound(player, "click"); open(true); } }
                 case 53 -> { if (page < pages - 1) { page++; pl.sound(player, "click"); open(true); } }
-                case 47 -> { pl.sound(player, "click"); pl.openMine(player); }
-                case 48 -> {
+                case 46 -> { pl.sound(player, "click"); pl.openMine(player); }
+                case 45 -> {
                     pr[0] = (pr[0] + (ct.isRightClick() ? SORT_NAMES.length - 1 : 1)) % SORT_NAMES.length;
                     pl.sound(player, "click"); page = 0; open(true);
                 }
@@ -315,8 +311,6 @@ public final class Menus {
                 m.setLore(lore); it.setItemMeta(m);
                 inv.setItem(i, it);
             }
-            ItemStack filler = Util.pane(Material.GRAY_STAINED_GLASS_PANE);
-            for (int i = 45; i < 54; i++) inv.setItem(i, filler);
             if (page > 0) inv.setItem(45, head(pl.headBack(), "&e[«] Предыдущая страница", null));
             if (page < pages - 1) inv.setItem(53, head(pl.headNext(), "&eСледующая страница [»]", null));
             inv.setItem(49, head(pl.headBack(), "&eНазад", List.of("", "&6➥ &fВернуться на аукцион")));
