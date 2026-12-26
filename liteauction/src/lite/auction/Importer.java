@@ -97,7 +97,8 @@ final class Importer {
         synchronized (st) {
             Connection c = st.c();
             try (Statement s = c.createStatement()) {
-                s.executeUpdate("CREATE TABLE IF NOT EXISTS " + imp + " (donut_id VARCHAR(36) PRIMARY KEY, kind VARCHAR(16) NOT NULL, created BIGINT NOT NULL)");
+                s.executeUpdate("CREATE TABLE IF NOT EXISTS " + imp + " (donut_id VARCHAR(64) PRIMARY KEY, kind VARCHAR(16) NOT NULL, created BIGINT NOT NULL)");
+                try { s.executeUpdate("ALTER TABLE " + imp + " MODIFY donut_id VARCHAR(64) NOT NULL"); } catch (SQLException ignored) {}
             }
             try (Statement s = c.createStatement(); ResultSet rs = s.executeQuery("SELECT * FROM " + src)) {
                 while (rs.next()) {
@@ -120,8 +121,12 @@ final class Importer {
                     double bid = rs.getDouble("current_bid");
                     if (status.equals("ACTIVE") && !hasBuyer && bidder != null && bid > 0) {
                         // the old plugin held the leading bid; give it back, the lot stays on sale as a normal one
-                        if (markImported(c, imp, id + "$bid", "refund", now))
-                            payouts.add(new Object[]{UUID.fromString(bidder), bid, rs.getString("current_bidder_name")});
+                        if (markImported(c, imp, id + "$bid", "refund", now)) {
+                            UUID bu = UUID.fromString(bidder);
+                            boolean ok = pl.economy().depositPlayer(Bukkit.getOfflinePlayer(bu), bid).transactionSuccess();
+                            pl.getLogger().info("IMPORT bid refund " + rs.getString("current_bidder_name") + " +" + bid + (ok ? "" : " FAILED"));
+                            if (ok) { paid++; paidSum += bid; pl.addNotice(bu, "&fСтарый аукцион закрыт: ваша ставка &#00d2f9" + Util.money(bid) + " &fвозвращена."); }
+                        }
                     }
                     if (kind == null) { other.merge(status, 1, Integer::sum); skipped++; continue; }
                     ItemStack item = decode(rs.getString("item_data"));
@@ -150,13 +155,6 @@ final class Importer {
                     switch (kind) { case "active" -> { if (newStatus.equals("ACTIVE")) active++; else returned++; } case "return" -> returned++; default -> toBuyer++; }
                 }
             }
-        }
-        for (Object[] po : payouts) {
-            UUID u = (UUID) po[0]; double m = (double) po[1];
-            boolean ok = pl.economy().depositPlayer(Bukkit.getOfflinePlayer(u), m).transactionSuccess();
-            pl.getLogger().info("IMPORT bid refund " + po[2] + " +" + m + (ok ? "" : " FAILED"));
-            if (ok) pl.addNotice(u, "&fСтарый аукцион закрыт: ваша ставка &#00d2f9" + Util.money(m) + " &fвозвращена.");
-            paid++; paidSum += m;
         }
         out.accept("on sale: " + active + ", returned to sellers: " + returned + ", to buyers: " + toBuyer
                 + ", bid refunds: " + paid + " (" + paidSum + "), already imported: " + already + ", unreadable: " + bad + ", not needed: " + skipped + " " + other);
