@@ -292,7 +292,6 @@ public final class GoldBlock extends JavaPlugin implements Listener {
             String s = msg("countdown", "&fЗолотой блок взорвётся через &c%sec% сек&f!", "%sec%", String.valueOf(left));
             for (Player p : near(150)) {
                 p.sendMessage(s);
-                p.sendTitle(c("&c" + left), c("&#FFD700Золотой блок взорвётся!"), 0, 22, 4);
                 p.playSound(center, Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 2f, 0.5f + (10 - left) * 0.08f);
                 if (left <= 3) p.playSound(center, Sound.ENTITY_TNT_PRIMED, 2f, 0.6f);
             }
