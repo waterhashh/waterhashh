@@ -812,11 +812,10 @@ public final class GoldBlock extends JavaPlugin implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onPlace(BlockPlaceEvent e) {
-        if (isEventBlock(e.getBlockReplacedState().getBlock()) || inZone(e.getBlock().getLocation())) {
+        if (isEventBlock(e.getBlockReplacedState().getBlock())) { e.setCancelled(true); return; }
+        if (inZone(e.getBlock().getLocation()) && !e.getPlayer().hasPermission("goldblock.admin")) {
             e.setCancelled(true);
-            if (inZone(e.getBlock().getLocation()) && !e.getPlayer().hasPermission("goldblock.admin"))
-                e.getPlayer().sendActionBar(c(msgRaw("no-build", "&cВозле Золотого блока нельзя ставить блоки")));
-            else if (inZone(e.getBlock().getLocation())) e.setCancelled(false);
+            e.getPlayer().sendActionBar(c(msgRaw("no-build", "&cВозле Золотого блока нельзя ставить блоки")));
         }
     }
 
