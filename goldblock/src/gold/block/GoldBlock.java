@@ -19,6 +19,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.*;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -687,6 +688,17 @@ public final class GoldBlock extends JavaPlugin implements Listener {
 
     private boolean isEventBlock(Block b) {
         return center != null && stage != Stage.IDLE && b.getLocation().equals(center);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onMace(EntityDamageByEntityEvent e) {
+        if (stage != Stage.ACTIVE || !(e.getDamager() instanceof Player p)) return;
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        if (hand.getType() != Material.MACE || !getConfig().getBoolean("ban-mace", true)) return;
+        if (!inZone(p.getLocation()) && !inZone(e.getEntity().getLocation())) return;
+        e.setCancelled(true);
+        p.sendActionBar(c(msgRaw("no-mace", "&cБулава запрещена рядом с Золотым блоком")));
+        p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.6f, 1f);
     }
 
     @EventHandler(priority = EventPriority.HIGH)

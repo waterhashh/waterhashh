@@ -29,6 +29,9 @@ coins:
   min-per-second: 0
 
 # Ближе этого расстояния к блоку нельзя ставить дом, пока идёт ивент
+# Булава не наносит урон в регионе ивента (15 блоков)
+ban-mace: true
+
 sethome-distance: 20
 blocked-commands:
   - sethome
