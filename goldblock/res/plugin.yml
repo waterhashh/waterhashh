@@ -4,8 +4,8 @@ main: gold.block.GoldBlock
 api-version: '1.21'
 author: waterhashh
 description: Ивент Золотой блок
-depend: [Vault]
-softdepend: [WorldGuard, WorldEdit, xMoney, Essentials]
+
+softdepend: [Vault, xMoney, WorldGuard, WorldEdit, FastAsyncWorldEdit, Essentials]
 commands:
   zb:
     description: Золотой блок
