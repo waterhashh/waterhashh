@@ -1,0 +1,16 @@
+name: GoldBlock
+version: 1.0.0
+main: gold.block.GoldBlock
+api-version: '1.21'
+author: waterhashh
+description: Ивент Золотой блок
+depend: [Vault]
+softdepend: [WorldGuard, WorldEdit, xMoney, Essentials]
+commands:
+  zb:
+    description: Золотой блок
+    aliases: [goldblock, золотойблок]
+    usage: /zb
+permissions:
+  goldblock.admin:
+    default: op

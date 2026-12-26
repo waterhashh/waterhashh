@@ -1,0 +1,75 @@
+# Мир, где появляется Золотой блок
+world: world
+# Как часто сам запускается ивент (часы)
+interval-hours: 3
+# Сколько живёт Золотой блок до взрыва (минуты)
+duration-minutes: 20
+# X и Z выбираются случайно от min до max по модулю, в любую сторону (+ или -)
+coords:
+  min: 500
+  max: 1500
+search-attempts: 60
+
+# Регион ивента: по 15 блоков в стороны, 300 вверх и 300 вниз.
+# ПвП включено, ломать и взрывать блоки нельзя, ставить блоки и поршни можно.
+region:
+  radius: 15
+  up: 300
+  down: 300
+
+# Кто получает монеты: самый ближний игрок в этом радиусе (по горизонтали и по высоте)
+payout:
+  radius: 15
+  vertical: 15
+
+# Монеты в секунду = онлайн этой анархии * per-online-player
+# (10 онлайна -> 1000, 20 -> 2000, 60 -> 6000)
+coins:
+  per-online-player: 100
+  min-per-second: 0
+
+# Ближе этого расстояния к блоку нельзя ставить дом, пока идёт ивент
+sethome-distance: 20
+blocked-commands:
+  - sethome
+  - esethome
+  - createhome
+  - ecreatehome
+  - clan sethome
+  - clan home set
+
+explosion:
+  # true = взрыв ломает блоки (воронка, разлетающиеся блоки), false = только урон
+  break-blocks: true
+  # сила основного взрыва (у TNT 4) и сколько дополнительных взрывов вокруг
+  power: 9
+  extra-blasts: 4
+  # сколько блоков разлетается
+  debris: 45
+  # урон: до lethal-radius — смертельный (пробивает фулл незерит с защитой, спасает только тотем),
+  # до full-radius плавно падает до damage-at-full-radius, дальше быстро слабеет и к max-radius = 0
+  lethal-radius: 10
+  full-radius: 15
+  max-radius: 30
+  lethal-damage: 2000
+  damage-at-full-radius: 150
+  knockback: 3.0
+
+loot:
+  # сколько секунд надо держать окно с компасами
+  hold-seconds: 30
+  # сколько минут лежит Озолоченный чернит, если никто не забрал
+  wait-minutes: 10
+  # Предметы с шансом (%). Каждый проверяется отдельно, если ничего не выпало — даётся один случайный.
+  # Свои предметы (с названием, чарами) добавляй командой /zb loot add <шанс> [кол-во] — они в loot.yml
+  items:
+    - {item: NETHERITE_INGOT, amount: 1-3, chance: 35}
+    - {item: ENCHANTED_GOLDEN_APPLE, amount: 1-2, chance: 30}
+    - {item: TOTEM_OF_UNDYING, amount: 1, chance: 40}
+    - {item: DIAMOND_BLOCK, amount: 2-6, chance: 50}
+    - {item: GOLDEN_APPLE, amount: 8-16, chance: 70}
+    - {item: GOLD_BLOCK, amount: 8-24, chance: 80}
+    - {item: EXPERIENCE_BOTTLE, amount: 16-48, chance: 60}
+
+messages:
+  prefix: '&#FFD700Золотой блок &8» &f'
