@@ -79,6 +79,7 @@ public final class LiteAuction extends JavaPlugin implements Listener {
 
     // ------------------------------------------------------------ accessors
     List<Listing> cache() { return cache; }
+    Economy economy() { return eco; }
     int[] prefs(UUID u) { return prefs.computeIfAbsent(u, k -> new int[]{0, 0}); }
     String headBack() { return getConfig().getString("heads.back", ""); }
     String headNext() { return getConfig().getString("heads.next", ""); }
@@ -296,6 +297,22 @@ public final class LiteAuction extends JavaPlugin implements Listener {
             reloadConfig();
             refresh(null);
             msg(sender, "&aКонфиг перезагружен.");
+            return true;
+        }
+        if (args.length > 0 && args[0].equalsIgnoreCase("importdonut")) {
+            if (!sender.hasPermission("auction.admin")) { msg(sender, "&cНет прав."); return true; }
+            String mode = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "check";
+            msg(sender, "&fИмпорт (" + mode + ")...");
+            async(() -> {
+                try {
+                    Importer im = new Importer(this, storage);
+                    if (mode.equals("run")) im.run(args.length > 2 && args[2].equalsIgnoreCase("pay"), line -> { getLogger().info("IMPORT " + line); });
+                    else im.check(line -> getLogger().info("IMPORT " + line));
+                } catch (Exception e) {
+                    getLogger().log(Level.SEVERE, "import", e);
+                }
+                reloadCache(null);
+            });
             return true;
         }
         if (!(sender instanceof Player p)) { msg(sender, "Только для игроков."); return true; }

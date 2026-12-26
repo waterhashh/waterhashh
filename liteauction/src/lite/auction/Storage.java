@@ -57,7 +57,10 @@ public final class Storage {
         createTables();
     }
 
-    private Connection c() throws SQLException {
+    String table() { return t; }
+    String prefix() { return t.substring(0, t.length() - "listings".length()); }
+
+    Connection c() throws SQLException {
         if (conn == null || conn.isClosed() || !conn.isValid(3)) {
             try { if (conn != null) conn.close(); } catch (SQLException ignored) {}
             conn = props.isEmpty() ? DriverManager.getConnection(url) : DriverManager.getConnection(url, props);
@@ -143,11 +146,16 @@ public final class Storage {
 
     public synchronized long insert(UUID seller, String name, ItemStack item, String category, double price,
                                     long created, long expires, String server) throws SQLException {
+        return insertStatus(seller, name, item, category, price, created, expires, server, "ACTIVE");
+    }
+
+    public synchronized long insertStatus(UUID seller, String name, ItemStack item, String category, double price,
+                                    long created, long expires, String server, String status) throws SQLException {
         ItemStack one = item.clone();
         int amount = one.getAmount();
         String data = Base64.getEncoder().encodeToString(one.serializeAsBytes());
         try (PreparedStatement p = c().prepareStatement("INSERT INTO " + t +
-                " (seller_uuid,seller_name,item,material,category,amount,price,created,expires,status,server) VALUES (?,?,?,?,?,?,?,?,?,'ACTIVE',?)",
+                " (seller_uuid,seller_name,item,material,category,amount,price,created,expires,status,server) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                 Statement.RETURN_GENERATED_KEYS)) {
             p.setString(1, seller.toString());
             p.setString(2, name);
@@ -158,7 +166,8 @@ public final class Storage {
             p.setDouble(7, price);
             p.setLong(8, created);
             p.setLong(9, expires);
-            p.setString(10, server);
+            p.setString(10, status);
+            p.setString(11, server);
             p.executeUpdate();
             try (ResultSet rs = p.getGeneratedKeys()) { return rs.next() ? rs.getLong(1) : -1; }
         }
