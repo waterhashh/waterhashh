@@ -240,7 +240,7 @@ public final class GoldBlock extends JavaPlugin implements Listener {
         if (bar != null) bar.removeAll();
         bar = Bukkit.createBossBar("", BarColor.YELLOW, BarStyle.SEGMENTED_20);
         for (Player p : Bukkit.getOnlinePlayers()) bar.addPlayer(p);
-        Bukkit.broadcastMessage(msg("start", "&fНа координатах &#FFD700%xyz% &fпоявился &#FFD700Золотой блок&f! Стой к нему ближе всех и получай монеты каждую секунду. Через &#FFD700%min% минут &fон взорвётся.",
+        Bukkit.broadcastMessage(msg("start", "&fНа координатах &#FFD700%xyz% &fпоявился &#FFD700Золотой блок&f! Стой к нему ближе всех и получай монеты каждую секунду.",
                 "%xyz%", xyz(), "%min%", String.valueOf(getConfig().getLong("duration-minutes", 20))));
         for (Player p : Bukkit.getOnlinePlayers()) {
             p.playSound(p.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1.4f);
@@ -278,7 +278,7 @@ public final class GoldBlock extends JavaPlugin implements Listener {
             long total = getConfig().getLong("duration-minutes", 20) * 60L;
             bar.setProgress(Math.max(0, Math.min(1, left / (double) total)));
             bar.setColor(left <= 60 ? BarColor.RED : BarColor.YELLOW);
-            bar.setTitle(c(msgRaw("bossbar", "&#FFD700Золотой блок &f%xyz% &8| &fвзрыв через &#FFD700%time% &8| &f%holder%")
+            bar.setTitle(c(msgRaw("bossbar", "&#FFD700Золотой блок &f%xyz% &8| &f%holder%")
                     .replace("%xyz%", center.getBlockX() + " " + center.getBlockZ()).replace("%time%", mmss(left))
                     .replace("%holder%", best == null ? "&7никого рядом" : "&#00d2f9" + best.getName() + " &7(+" + money(coins) + "/сек)")));
         }
@@ -763,7 +763,7 @@ public final class GoldBlock extends JavaPlugin implements Listener {
         if (a.length == 0 || !admin) {
             long now = System.currentTimeMillis();
             switch (stage) {
-                case ACTIVE -> s.sendMessage(msg("status-active", "&fЗолотой блок сейчас на &#FFD700%xyz%&f, взорвётся через &#FFD700%time%", "%xyz%", xyz(), "%time%", mmss((endsAt - now) / 1000)));
+                case ACTIVE -> s.sendMessage(msg("status-active", "&fЗолотой блок сейчас на &#FFD700%xyz%", "%xyz%", xyz()));
                 case LOOT -> s.sendMessage(msg("status-loot", "&fОзолоченный чернит ждёт на &#FFD700%xyz%&f — забери награду!", "%xyz%", xyz()));
                 case SEARCHING -> s.sendMessage(msg("status-search", "&fЗолотой блок вот-вот появится!"));
                 default -> s.sendMessage(msg("next", "&fСледующий Золотой блок через: &#FFD700%time%", "%time%", fmt((nextAt - now) / 1000)));
@@ -784,6 +784,10 @@ public final class GoldBlock extends JavaPlugin implements Listener {
                 if (stage == Stage.ACTIVE) { endsAt = System.currentTimeMillis() + 11_000; warned60 = true; s.sendMessage(msg("boom", "&fВзрыв через 10 секунд.")); }
                 else s.sendMessage(msg("not-active", "&cСейчас нет Золотого блока."));
             }
+            case "boom2" -> {
+                if (stage == Stage.ACTIVE) { endsAt = System.currentTimeMillis() + 91_000; warned60 = false; s.sendMessage(msg("boom2", "&fВзрыв через 1 минуту 30 секунд.")); }
+                else s.sendMessage(msg("not-active", "&cСейчас нет Золотого блока."));
+            }
             case "next" -> {
                 if (a.length < 2) { s.sendMessage(msg("next", "&fСледующий Золотой блок через: &#FFD700%time%", "%time%", fmt((nextAt - System.currentTimeMillis()) / 1000))); return true; }
                 try {
@@ -801,7 +805,7 @@ public final class GoldBlock extends JavaPlugin implements Listener {
                 loot = YamlConfiguration.loadConfiguration(lootFile);
                 s.sendMessage(msg("reloaded", "&aКонфиг перезагружен."));
             }
-            default -> s.sendMessage(c("&#FFD700/zb &7— время до ивента\n&#FFD700/zb start &7| &#FFD700stop &7| &#FFD700boom &7(взрыв через 10 сек) | &#FFD700next <мин> &7| &#FFD700tp\n&#FFD700/zb loot add <шанс%> [кол-во или 1-5] &7— предмет из руки\n&#FFD700/zb loot list &7| &#FFD700/zb loot remove <номер> &7| &#FFD700/zb reload"));
+            default -> s.sendMessage(c("&#FFD700/zb &7— время до ивента\n&#FFD700/zb start &7| &#FFD700stop &7| &#FFD700boom &7(взрыв через 10 сек) | &#FFD700boom2 &7(через 1:30) | &#FFD700next <мин> &7| &#FFD700tp\n&#FFD700/zb loot add <шанс%> [кол-во или 1-5] &7— предмет из руки\n&#FFD700/zb loot list &7| &#FFD700/zb loot remove <номер> &7| &#FFD700/zb reload"));
         }
         return true;
     }
@@ -858,7 +862,7 @@ public final class GoldBlock extends JavaPlugin implements Listener {
     public List<String> onTabComplete(CommandSender s, Command cmd, String alias, String[] a) {
         if (!s.hasPermission("goldblock.admin")) return Collections.emptyList();
         List<String> l = new ArrayList<>();
-        if (a.length == 1) l.addAll(List.of("start", "stop", "boom", "next", "tp", "loot", "reload"));
+        if (a.length == 1) l.addAll(List.of("start", "stop", "boom", "boom2", "next", "tp", "loot", "reload"));
         else if (a.length == 2 && a[0].equalsIgnoreCase("loot")) l.addAll(List.of("add", "list", "remove"));
         String last = a[a.length - 1].toLowerCase(Locale.ROOT);
         l.removeIf(x -> !x.startsWith(last));
