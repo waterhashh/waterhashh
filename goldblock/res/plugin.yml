@@ -1,5 +1,5 @@
 name: GoldBlock
-version: 1.0.5
+version: 1.0.6
 main: gold.block.GoldBlock
 api-version: '1.21'
 author: waterhashh

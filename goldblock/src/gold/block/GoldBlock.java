@@ -87,6 +87,12 @@ public final class GoldBlock extends JavaPlugin implements Listener {
         return t;
     }
 
+    /** Our blast never takes durability: armor and shield stay as they were. */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onItemDamage(org.bukkit.event.player.PlayerItemDamageEvent e) {
+        if (hurting != null && hurting.equals(e.getPlayer().getUniqueId())) e.setCancelled(true);
+    }
+
     /** If our blast kills someone, their armor drops undamaged. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onDeath(org.bukkit.event.entity.PlayerDeathEvent e) {
