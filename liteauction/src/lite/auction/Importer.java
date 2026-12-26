@@ -25,6 +25,9 @@ final class Importer {
 
     static ItemStack decode(String data) {
         if (data == null || data.isBlank()) return null;
+        data = data.trim();
+        int colon = data.indexOf(':');
+        if (colon > 0 && colon < 12 && data.substring(0, colon).chars().allMatch(Character::isLetter)) data = data.substring(colon + 1);
         byte[] raw = null;
         try { raw = Base64.getDecoder().decode(data.trim()); } catch (Exception ignored) {}
         if (raw == null) try { raw = Base64.getMimeDecoder().decode(data.trim()); } catch (Exception ignored) {}
@@ -83,7 +86,7 @@ final class Importer {
      * SOLD money not yet collected by the seller -> paid out (only when pay=true).
      * Each old lot is imported once (table &lt;prefix&gt;imported).
      */
-    void run(boolean pay, Consumer<String> out) throws SQLException {
+    void run(Consumer<String> out) throws SQLException {
         String imp = st.prefix() + "imported";
         String server = pl.getConfig().getString("server-name", "");
         long now = System.currentTimeMillis();
@@ -113,10 +116,12 @@ final class Importer {
                     } else {
                         kind = null; owner = null; ownerName = null; newStatus = null;
                     }
-                    if (status.equals("SOLD") && !b(rs, "seller_claimed") && pay) {
-                        double money = Math.max(0, rs.getDouble("price") - rs.getDouble("tax"));
-                        if (markImported(c, imp, id + "$", "pay", now) && money > 0)
-                            payouts.add(new Object[]{UUID.fromString(rs.getString("seller_uuid")), money, rs.getString("seller_name")});
+                    String bidder = rs.getString("current_bidder");
+                    double bid = rs.getDouble("current_bid");
+                    if (status.equals("ACTIVE") && !hasBuyer && bidder != null && bid > 0) {
+                        // the old plugin held the leading bid; give it back, the lot stays on sale as a normal one
+                        if (markImported(c, imp, id + "$bid", "refund", now))
+                            payouts.add(new Object[]{UUID.fromString(bidder), bid, rs.getString("current_bidder_name")});
                     }
                     if (kind == null) { other.merge(status, 1, Integer::sum); skipped++; continue; }
                     ItemStack item = decode(rs.getString("item_data"));
@@ -126,7 +131,8 @@ final class Importer {
                         ownerName = op.getName() == null ? "?" : op.getName();
                     }
                     double price = rs.getDouble("price");
-                    if ("AUCTION".equalsIgnoreCase(rs.getString("listing_type"))) price = Math.max(price, rs.getDouble("current_bid"));
+                    if ("BID".equalsIgnoreCase(rs.getString("listing_type")) || "AUCTION".equalsIgnoreCase(rs.getString("listing_type")))
+                        price = Math.max(price, rs.getDouble("current_bid"));
                     if (price <= 0) price = 10;
                     long created = rs.getLong("listing_time");
                     c.setAutoCommit(false);
@@ -147,12 +153,13 @@ final class Importer {
         }
         for (Object[] po : payouts) {
             UUID u = (UUID) po[0]; double m = (double) po[1];
-            pl.economy().depositPlayer(Bukkit.getOfflinePlayer(u), m);
-            pl.getLogger().info("IMPORT payout " + po[2] + " +" + m);
+            boolean ok = pl.economy().depositPlayer(Bukkit.getOfflinePlayer(u), m).transactionSuccess();
+            pl.getLogger().info("IMPORT bid refund " + po[2] + " +" + m + (ok ? "" : " FAILED"));
+            if (ok) pl.addNotice(u, "&fСтарый аукцион закрыт: ваша ставка &#00d2f9" + Util.money(m) + " &fвозвращена.");
             paid++; paidSum += m;
         }
         out.accept("on sale: " + active + ", returned to sellers: " + returned + ", to buyers: " + toBuyer
-                + ", payouts: " + paid + " (" + paidSum + "), already imported: " + already + ", unreadable: " + bad + ", not needed: " + skipped + " " + other);
+                + ", bid refunds: " + paid + " (" + paidSum + "), already imported: " + already + ", unreadable: " + bad + ", not needed: " + skipped + " " + other);
     }
 
     private static boolean markImported(Connection c, String imp, String id, String kind, long now) throws SQLException {
