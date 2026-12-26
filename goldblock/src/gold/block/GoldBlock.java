@@ -66,6 +66,38 @@ public final class GoldBlock extends JavaPlugin implements Listener {
     private boolean lootTaken;
     private boolean blackstonePlaced;
     private final Map<UUID, HoldMenu> holding = new HashMap<>();
+    private UUID hurting;
+    private int[] hurtArmor;
+    private Material[] hurtTypes;
+
+    private static int dur(ItemStack it) {
+        if (it == null || !(it.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable d)) return -1;
+        return d.getDamage();
+    }
+
+    private static void setDur(ItemStack it, int v) {
+        if (v < 0 || it == null || !(it.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable d)) return;
+        d.setDamage(v);
+        it.setItemMeta(d);
+    }
+
+    private static Material[] types(ItemStack[] a) {
+        Material[] t = new Material[a.length];
+        for (int i = 0; i < a.length; i++) t[i] = a[i] == null ? Material.AIR : a[i].getType();
+        return t;
+    }
+
+    /** If our blast kills someone, their armor drops undamaged. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onDeath(org.bukkit.event.entity.PlayerDeathEvent e) {
+        if (hurting == null || !hurting.equals(e.getEntity().getUniqueId()) || hurtArmor == null) return;
+        boolean[] used = new boolean[hurtTypes.length];
+        for (ItemStack it : e.getDrops()) {
+            for (int i = 0; i < hurtTypes.length; i++) {
+                if (!used[i] && it != null && it.getType() == hurtTypes[i] && hurtArmor[i] >= 0) { setDur(it, hurtArmor[i]); used[i] = true; break; }
+            }
+        }
+    }
 
     // ------------------------------------------------------------ lifecycle
     @Override
@@ -474,7 +506,21 @@ public final class GoldBlock extends JavaPlugin implements Listener {
             if (d <= inner) dmg = lethal;
             else if (d <= full) dmg = lethal + (edge - lethal) * ((d - inner) / (full - inner));
             else { double f = 1 - (d - full) / (max - full); dmg = edge * f * f; }
-            if (dmg > 0.5) p.damage(dmg, src);
+            if (dmg > 0.5) {
+                ItemStack[] armor = p.getInventory().getArmorContents();
+                int[] before = new int[armor.length];
+                for (int i = 0; i < armor.length; i++) before[i] = dur(armor[i]);
+                int offBefore = dur(p.getInventory().getItemInOffHand());
+                hurting = p.getUniqueId(); hurtArmor = before; hurtTypes = types(armor);
+                try { p.damage(dmg, src); } finally { hurting = null; }
+                if (!p.isDead()) {
+                    ItemStack[] now = p.getInventory().getArmorContents();
+                    for (int i = 0; i < now.length && i < before.length; i++) setDur(now[i], before[i]);
+                    p.getInventory().setArmorContents(now);
+                    ItemStack off = p.getInventory().getItemInOffHand();
+                    if (offBefore >= 0 && off.getType() == Material.SHIELD) { setDur(off, offBefore); p.getInventory().setItemInOffHand(off); }
+                }
+            }
             Vector push = p.getLocation().toVector().subtract(c0.toVector());
             if (push.lengthSquared() < 0.01) push = new Vector(0, 1, 0);
             double k = Math.max(0, 1 - d / max) * getConfig().getDouble("explosion.knockback", 3.0);
@@ -766,8 +812,17 @@ public final class GoldBlock extends JavaPlugin implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onPlace(BlockPlaceEvent e) {
-        // nothing may replace the event block
-        if (isEventBlock(e.getBlockReplacedState().getBlock())) e.setCancelled(true);
+        if (isEventBlock(e.getBlockReplacedState().getBlock()) || inZone(e.getBlock().getLocation())) {
+            e.setCancelled(true);
+            if (inZone(e.getBlock().getLocation()) && !e.getPlayer().hasPermission("goldblock.admin"))
+                e.getPlayer().sendActionBar(c(msgRaw("no-build", "&cВозле Золотого блока нельзя ставить блоки")));
+            else if (inZone(e.getBlock().getLocation())) e.setCancelled(false);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onBucket(org.bukkit.event.player.PlayerBucketEmptyEvent e) {
+        if (inZone(e.getBlock().getLocation()) && !e.getPlayer().hasPermission("goldblock.admin")) e.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
