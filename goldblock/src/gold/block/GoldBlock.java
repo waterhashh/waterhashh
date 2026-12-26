@@ -97,7 +97,16 @@ public final class GoldBlock extends JavaPlugin implements Listener {
             if (h instanceof HoldMenu || h instanceof LootMenu) p.closeInventory();
         }
         if (bar != null) bar.removeAll();
-        endEverything(false);
+        if ((stage == Stage.ACTIVE || stage == Stage.LOOT) && center != null && !lootTaken) {
+            // keep the event: it continues after a reload or restart
+            data.set("active.stage", stage.name());
+            data.set("active.ends", endsAt);
+            data.set("active.placed", blackstonePlaced);
+            data.set("active.warned", warned60);
+            saveData();
+            return;
+        }
+        endEverything(true);
     }
 
     /** If the server stopped mid-event, put the world back. */
@@ -105,6 +114,26 @@ public final class GoldBlock extends JavaPlugin implements Listener {
         String w = data.getString("active.world");
         if (w == null) return;
         World world = Bukkit.getWorld(w);
+        String st = data.getString("active.stage", "");
+        long ends = data.getLong("active.ends", 0);
+        if (world != null && ends > System.currentTimeMillis() && (st.equals("ACTIVE") || st.equals("LOOT"))) {
+            center = new Location(world, data.getInt("active.x"), data.getInt("active.y"), data.getInt("active.z"));
+            stage = Stage.valueOf(st);
+            endsAt = ends;
+            blackstonePlaced = data.getBoolean("active.placed");
+            warned60 = data.getBoolean("active.warned");
+            if (stage == Stage.ACTIVE) {
+                center.getBlock().setType(Material.GOLD_BLOCK, false);
+                bar = Bukkit.createBossBar("", BarColor.YELLOW, BarStyle.SEGMENTED_20);
+                for (Player p : Bukkit.getOnlinePlayers()) bar.addPlayer(p);
+            } else if (blackstonePlaced) {
+                center.getBlock().setType(Material.GILDED_BLACKSTONE, false);
+            } else {
+                Bukkit.getScheduler().runTaskLater(this, this::placeBlackstone, 20L);
+            }
+            getLogger().info("Resumed event " + st + " at " + xyz());
+            return;
+        }
         if (world != null) {
             wg.remove(world, REGION);
             Block b = world.getBlockAt(data.getInt("active.x"), data.getInt("active.y"), data.getInt("active.z"));
